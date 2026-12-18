@@ -951,6 +951,7 @@ static const double X1_MOUSE_SPEED_DIVISOR = 2.5;
            || widget.isFolder){
             if(!isDefaultProfile) newButtonState.position = [oscProfileMan normalizeWidgetPosition:widget.storedCenter];
             newButtonState.folded = widget.folded;
+            if (newButtonState.vluaScript.length == 0 && widget.vluaScript.length > 0) newButtonState.vluaScript = widget.vluaScript;
             newButtonStateEncoded = [NSKeyedArchiver archivedDataWithRootObject:newButtonState requiringSecureCoding:YES error:nil];
             newProfile.buttonStatesEncoded[i] = newButtonStateEncoded;
         }
@@ -1177,7 +1178,7 @@ static const double X1_MOUSE_SPEED_DIVISOR = 2.5;
                     
                     [widgetView accessWidgetAttributes];
                     
-                    if (buttonState.vluaScript.length > 0) [widgetView setupVLuaWithScript:buttonState.vluaScript];
+                    [widgetView setupVLuaWithScript:buttonState.vluaScript];
                     [widgetView setupAtrributedText]; // rely on "labeledFolder cmd"
                 }
                 else if(buttonState.widgetType == LegacyOnScreenControls) hasLegacyWidget = true;
@@ -1251,7 +1252,7 @@ static const double X1_MOUSE_SPEED_DIVISOR = 2.5;
                         widget.sizeReference = [self getCurrentWidgetSizeReference];
                         [widget setupAutoTapTimer];
                         [widget setupInertialScrollerWithFps:self->settings.framerate.intValue];
-                        if (state.vluaScript.length > 0) [widget setupVLuaWithScript:state.vluaScript];
+                        [widget setupVLuaWithScript:state.vluaScript];
                     }];
                     self->_embeddedWidgetSequences = sequences;
                     destination.widgetLabel = profile.name;

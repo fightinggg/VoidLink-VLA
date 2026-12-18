@@ -173,6 +173,78 @@ final class VLAIntegrationContractTests: XCTestCase {
         return stringDict(value)
     }
 
+    // MARK: - Runtime fallback for old/custom profiles without vluaScript
+
+    func testBuiltinScriptLibraryMatchesBundledLuaFiles() throws {
+        let scripts: [(String, String)] = [
+            ("Q", "yasuo_q.lua"),
+            ("A", "yasuo_a.lua"),
+            ("E", "yasuo_e.lua"),
+            ("R", "yasuo_r.lua"),
+            ("闪", "yasuo_flash.lua"),
+            ("燃", "yasuo_ignite.lua"),
+            ("Esc", "esc.lua"),
+        ]
+        for (alias, file) in scripts {
+            let expected = try source("tools/vla/scripts/\(file)")
+            XCTAssertEqual(VLuaScriptLibrary.script(forAlias: alias), expected,
+                           "builtin fallback for \(alias) must match \(file)")
+            XCTAssertEqual(VLuaScriptLibrary.script(forAlias: alias.lowercased()), expected,
+                           "alias matching should be case-insensitive")
+            XCTAssertEqual(VLuaScriptLibrary.script(forAlias: " \(alias) "), expected,
+                           "alias matching should trim whitespace")
+        }
+        XCTAssertNil(VLuaScriptLibrary.script(forAlias: "W"))
+        XCTAssertNil(VLuaScriptLibrary.script(forAlias: ""))
+    }
+
+    func testOldProfilesGetRuntimeScriptFallbackAndSavesKeepScript() throws {
+        let widget = try source("VoidLink/Input/OnScreenWidgetView.swift")
+        XCTAssertTrue(widget.contains("@objc public var vluaScript: String?"),
+                      "widget must retain its script so profile saves do not drop it")
+        XCTAssertTrue(widget.contains("public func setupVLua(withScript script: String?)"),
+                      "setup must tolerate a nil/empty script so it can fall back by alias")
+        XCTAssertTrue(widget.contains("VLuaScriptLibrary.script(forAlias: self.widgetLabel)"),
+                      "setup must fall back to the builtin alias script")
+        XCTAssertTrue(widget.contains("LUA OK \\(self.widgetLabel)"),
+                      "setup must report attached scripts in the debug HUD")
+        XCTAssertTrue(widget.contains("LUA MISS \\(self.widgetLabel)"),
+                      "touch path must report a missing attachment in the debug HUD")
+
+        let stream = try source("VoidLink/Input/StreamView.m")
+        XCTAssertFalse(stream.contains("if (buttonState.vluaScript.length > 0) [widgetView setupVLuaWithScript:buttonState.vluaScript]"),
+                       "custom widgets must call setup even when the saved state has no script")
+        XCTAssertFalse(stream.contains("if (state.vluaScript.length > 0) [widget setupVLuaWithScript:state.vluaScript]"),
+                       "embedded layout widgets must call setup even when the saved state has no script")
+        XCTAssertTrue(stream.contains("newButtonState.vluaScript = widget.vluaScript"),
+                      "saving streaming profile changes must migrate/keep the script")
+
+        let manager = try source("VoidLink/Input/CustomOSC/OSCProfilesManager.swift")
+        XCTAssertTrue(manager.contains("buttonState.vluaScript = widgetView.vluaScript"),
+                      "layout editor saves must keep the attached Lua script")
+    }
+
+    func testDebugHudDoesNotSpamLegacyNullKeyEvents() throws {
+        let debug = try source("VoidLink/Input/VLua/VLuaDebug.m")
+        XCTAssertTrue(debug.contains("if (keyCode == 0xFF) return;"),
+                      "0xFF placeholder key-ups must never reach the debug HUD")
+        let frame = try source("VoidLink/ViewControllers/StreamFrameViewController.m")
+        XCTAssertFalse(frame.contains("VLuaDebugSendKeyboardEvent(0xFF"),
+                       "the per-frame 0xFF key-up probe must not be sent or logged")
+    }
+
+    func testVersionAndIconAreBumpedForV3() throws {
+        let project = try source("VoidLink.xcodeproj/project.pbxproj")
+        XCTAssertFalse(project.contains("MARKETING_VERSION = 0.0.1;"))
+        XCTAssertTrue(project.contains("MARKETING_VERSION = 3.0.0;"))
+        XCTAssertTrue(project.contains("CURRENT_PROJECT_VERSION = 3;"))
+        XCTAssertTrue(project.contains("VLuaScriptLibrary.swift in Sources"))
+        // Verify the 1024 icon still exists and has a sane size.
+        let icon = repoRoot().appendingPathComponent("VoidLink/Images.xcassets/AppIcon.appiconset/1024x icon.png")
+        let data = try Data(contentsOf: icon)
+        XCTAssertGreaterThan(data.count, 20_000)
+    }
+
     func testWidgetProfileUpdateKeyBumpedSoExistingInstallsRefreshDefault() throws {
         let manager = try source("VoidLink/Input/CustomOSC/OSCProfilesManager.swift")
         XCTAssertTrue(manager.contains("private static let widgetProfileUpdatedKey = \"widgetProfileUpdated-20261219\""),

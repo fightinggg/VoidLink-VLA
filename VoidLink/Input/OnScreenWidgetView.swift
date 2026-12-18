@@ -600,6 +600,9 @@ protocol MagnifierOnboardingProbe: AnyObject {
     private var vluaHost: VLuaWidgetHost?
     private var vluaTimer: Timer?
     private let vluaGestureTracker = VLuaGestureTracker()
+    /// Effective Lua source attached to this widget (kept so profile saves and
+    /// layout edits do not drop the script, and for runtime diagnostics).
+    @objc public var vluaScript: String?
     
     private let appWindow: UIView
     
@@ -3382,22 +3385,34 @@ protocol MagnifierOnboardingProbe: AnyObject {
     /// are not in layout edit mode) the widget ignores the legacy
     /// button/touchpad state machine and forwards touches to the script.
     @objc(setupVLuaWithScript:)
-    public func setupVLua(withScript script: String) {
+    public func setupVLua(withScript script: String?) {
         vluaTimer?.invalidate()
         vluaTimer = nil
         vluaGestureTracker.reset()
+        let saved = script?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let fallback = VLuaScriptLibrary.script(forAlias: self.widgetLabel) ?? ""
+        let effective = saved.isEmpty ? fallback : (script ?? "")
+        guard !effective.isEmpty else {
+            self.vluaScript = nil
+            self.vluaHost = nil
+            self.vluaVM = nil
+            return
+        }
+        self.vluaScript = effective
         self.isMultipleTouchEnabled = true
         let host = VLuaWidgetHost(widget: self)
         let vm = VLuaVM(id: self.cmdString.isEmpty ? "widget_\(self.sequence)" : self.cmdString,
-                        script: script,
+                        script: effective,
                         width: Double(self.bounds.width),
                         height: Double(self.bounds.height),
                         host: host)
         self.vluaHost = host
         self.vluaVM = vm
         if let err = vm.loadError {
-            NSLog("[VLA] widget %@ script load error: %@", self.cmdString, err)
-            host.vluaLog("widget \(self.cmdString) script load error: \(err)")
+            NSLog("[VLA] widget %@ script load error: %@", self.widgetLabel, err)
+            host.vluaLog("LUA FAIL \(self.widgetLabel): \(err)")
+        } else {
+            host.vluaLog("LUA OK \(self.widgetLabel) \(effective.utf8.count)B\(saved.isEmpty ? " (builtin fallback)" : "")")
         }
     }
 
@@ -3421,6 +3436,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
             }
         }
         if shouldCallDown {
+            vluaHost?.vluaLog("TOUCH DOWN \(self.widgetLabel)")
             _ = vm.callDown()
         }
         vluaEnsureTimer()
@@ -3450,6 +3466,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
             if vluaGestureTracker.ended(ObjectIdentifier(t)) { shouldCallUp = true }
         }
         if shouldCallUp {
+            vluaHost?.vluaLog("TOUCH UP \(self.widgetLabel)")
             _ = vm.callUp()
         }
         vluaEnsureTimer()
@@ -3492,6 +3509,9 @@ protocol MagnifierOnboardingProbe: AnyObject {
         if vluaVM != nil && !OnScreenWidgetView.editMode {
             vluaTouchesBegan(touches)
             return
+        }
+        if vluaVM == nil && !OnScreenWidgetView.editMode && VLuaScriptLibrary.script(forAlias: self.widgetLabel) != nil {
+            "LUA MISS \(self.widgetLabel): script was not attached".withCString { VLuaDebugAppendLog($0) }
         }
         self.touchBegan = true
         self.directionPadTouchBegan = true

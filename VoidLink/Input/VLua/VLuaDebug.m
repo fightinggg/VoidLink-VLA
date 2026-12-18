@@ -111,6 +111,7 @@ static const char *VLuaDebugKeyName(short keyCode);
 
 - (void)logKeyboardKeyCode:(short)keyCode action:(char)action modifiers:(char)modifiers {
     if (!self.enabled) return;
+    if (keyCode == 0xFF) return; // legacy placeholder key; never show as NULL garbage
     const char *keyName = VLuaDebugKeyName(keyCode);
     const char *actName = (action == KEY_ACTION_DOWN) ? "▼DOWN" : ((action == KEY_ACTION_UP) ? "▲UP" : "?");
     char modBuf[64];

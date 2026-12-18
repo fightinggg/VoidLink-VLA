@@ -529,6 +529,7 @@ class OSCProfilesManager: NSObject {
                 : normalizeWidgetPosition(widgetView.storedCenter, in: bounds)
             let buttonState = OnScreenButtonState(buttonName: widgetView.cmdString, buttonType: 1, andPosition: normalizedPosition)
             buttonState.alias = widgetView.widgetLabel
+            buttonState.vluaScript = widgetView.vluaScript
             buttonState.sequence = widgetView.sequence
             buttonState.sequenceSet = Set(widgetView.sequenceSet.map { NSNumber(value: $0) })
             buttonState.parentSequence = widgetView.parentSequence

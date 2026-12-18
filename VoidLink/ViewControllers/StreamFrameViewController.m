@@ -3045,7 +3045,7 @@ static __weak StreamFrameViewController *VLSharedStreamFrameViewController = nil
     TemporarySettings* tempSettings = [[[DataManager alloc] init] getSettings];  //StreamFrameViewController retrieve the settings here.
     safeTimer = [[SafeTimer alloc] initWithInterval:1.0/tempSettings.framerate.intValue delay:0 queueLabel:@"streamview.timer" handler:^{
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
-            VLuaDebugSendKeyboardEvent(0xFF, KEY_ACTION_UP, 0);
+            // VLA: removed the legacy 0xFF key-up probe that spammed the debug HUD and host.
             // LiSendTouchEvent(LI_TOUCH_EVENT_UP, 200, 1, 1, 0, 0, 0, 0);
         });
     }];
