@@ -57,7 +57,7 @@ final class VLuaWidgetHost: VLuaHost {
                 VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), mcode)
             }
         } else {
-            NSLog("[VLA] unknown command in tap(): %@", command)
+            vluaLog("unknown command in tap(): \(command)")
         }
     }
 
@@ -77,6 +77,7 @@ final class VLuaWidgetHost: VLuaHost {
 
     func vluaLog(_ message: String) {
         NSLog("[VLA] %@", message)
+        message.withCString { VLuaDebugAppendLog($0) }
     }
 
     // MARK: - Private
@@ -88,7 +89,7 @@ final class VLuaWidgetHost: VLuaHost {
         } else if let mcode = CommandManager.mouseButtonMappings[cmd] {
             VLuaDebugSendMouseButtonEvent(CChar(down ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE), mcode)
         } else {
-            NSLog("[VLA] unknown command: %@", command)
+            vluaLog("unknown command: \(command)")
         }
     }
 }

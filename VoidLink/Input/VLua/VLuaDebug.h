@@ -18,6 +18,8 @@ extern "C" {
 int VLuaDebugSendKeyboardEvent(short keyCode, char keyAction, char modifiers);
 int VLuaDebugSendMouseButtonEvent(char action, int button);
 int VLuaDebugSendMouseMoveEvent(short deltaX, short deltaY);
+/// Append an arbitrary VLA log line (script errors, unknown commands) to the debug HUD log.
+void VLuaDebugAppendLog(const char *message);
 
 #ifdef __cplusplus
 }

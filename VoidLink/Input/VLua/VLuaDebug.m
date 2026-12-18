@@ -175,6 +175,12 @@ static const char *VLuaDebugKeyName(short keyCode);
 
 @end
 
+void VLuaDebugAppendLog(const char *message) {
+    if (!message) return;
+    NSString *line = [NSString stringWithFormat:@"VLA  %s", message];
+    [[VLuaDebugLog shared] logLine:line];
+}
+
 // MARK: - C wrappers
 
 static const char *VLuaDebugKeyName(short keyCode) {

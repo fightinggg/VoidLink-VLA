@@ -3397,6 +3397,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
         self.vluaVM = vm
         if let err = vm.loadError {
             NSLog("[VLA] widget %@ script load error: %@", self.cmdString, err)
+            host.vluaLog("widget \(self.cmdString) script load error: \(err)")
         }
     }
 
