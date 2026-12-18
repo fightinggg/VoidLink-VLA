@@ -37,23 +37,8 @@ import UIKit
     }
     
     @objc public static func handleKeyboardOrMouseConnectionTip(in vc: UIViewController?) {
+        // VLA 定制版：关闭首次连接提示
         return
-        if PublicUtils.isRunningOnMacAsiPadApp {
-            return
-        }
-        // Already-connected hardware is eligible too. Inspect its current presence
-        // before reading/consuming the one-time tip token.
-        guard vc != nil, ControllerSupport.hasKeyboardOrMouse() else { return }
-        if isFirstHardwareKeyboardOrMouseConnection() {
-            AlertControllerUtil.showAlert(
-                in: vc,
-                title: LocalizationHelper.localizedString(forKey: "Keyboard/Mouse Connected"),
-                message: LocalizationHelper.localizedString(forKey:"keyboard&MouseStreamingTip"),
-                withCancel: false,
-                buttonTitle: LocalizationHelper.localizedString(forKey: "This tip won't be shown again"),
-                countdown: 11,
-                completion: {})
-        }
     }
 
     @objc public static func handleFrameInterpolationAvailabilityTip(in vc: UIViewController?) -> Bool {
@@ -174,17 +159,8 @@ import UIKit
         return false
     }
     @objc public static func handleSlideAndHoldFolderButtonTip(in vc: UIViewController?) {
+        // VLA 定制版：关闭长按文件夹提示
         return
-        if isFirstTappingSlideAndHoldFolderButton() {
-            AlertControllerUtil.showAlert(
-                in: vc,
-                title: LocalizationHelper.localizedString(forKey: "Tips"),
-                message: "\n\(LocalizationHelper.localizedString(forKey: "slideHoldFolderButtonTip"))",
-                withCancel: false,
-                buttonTitle: LocalizationHelper.localizedString(forKey: "Got it!"),
-                countdown: 5,
-            )
-        }
     }
     
     @objc public static var pencilProPurchaseProcessedWithImportingWidgetTemplates: Bool = false
@@ -217,23 +193,8 @@ import UIKit
         return false
     }
     @objc public static func handleWidgetPanelTip(in vc: UIViewController?) {
+        // VLA 定制版：关闭控件面板提示
         return
-        if isFirstTappingWidgetPanel() {
-            // AlertControllerUtil.cancelButtonString = LocalizationHelper.localizedString(forKey: "Detailed Tutorial")
-            AlertControllerUtil.showAlert(
-                in: vc,
-                title: LocalizationHelper.localizedString(forKey: "Tips"),
-                message: "\n\(LocalizationHelper.localizedString(forKey: "widgetPanelTip"))",
-                withCancel: false,
-                buttonTitle: LocalizationHelper.localizedString(forKey: "Got it!"),
-                countdown: 6,
-                completion: {
-                    if AlertControllerUtil.actionCancelled {
-                        PublicUtils.openUrl(LocalizationHelper.localizedString(forKey: "widgetPanelLink"))
-                    }
-                }
-            )
-        }
     }
     
     @objc public static func isFirstConnectingGamepad() -> Bool {
