@@ -246,7 +246,7 @@
         [widgetView setupInertialScrollerWithFps:60];
         widgetView.touchPointAnchored = buttonState.touchPointAnchored;
 
-        widgetView.gamepadOverlayFLag = profile.gamepadOverlayEnabled;
+        OnScreenWidgetView.gamepadOverlayFLag = profile.gamepadOverlayEnabled;
         [widgetView setupAtrributedText];
         if (buttonState.vluaScript.length > 0) {
             [widgetView setupVLuaWithScript:buttonState.vluaScript];
