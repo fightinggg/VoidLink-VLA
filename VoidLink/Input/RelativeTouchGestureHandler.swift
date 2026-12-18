@@ -50,7 +50,7 @@ import UIKit
     deinit {
         inertialScrollTimer?.clean()
         if ctrlDown {
-            LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["CTRL"]!, CChar(KEY_ACTION_UP), 0)
+            VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["CTRL"]!, CChar(KEY_ACTION_UP), 0)
         }
     }
 
@@ -74,7 +74,7 @@ import UIKit
 
     private func releasePinchModifier() {
         guard ctrlDown else { return }
-        LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["CTRL"]!, CChar(KEY_ACTION_UP), 0)
+        VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["CTRL"]!, CChar(KEY_ACTION_UP), 0)
         ctrlDown = false
     }
 
@@ -141,8 +141,8 @@ import UIKit
         let currentTouches = UITouchUtil.touches(in: view, from: event)
         guard currentTouches.count == 2 else { return }
 
-        LiSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_LEFT)
-        LiSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_RIGHT)
+        VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_LEFT)
+        VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_RIGHT)
 
         guard let touch1 = currentTouches.first else { return }
         var mutable = Array(currentTouches)
@@ -195,10 +195,10 @@ import UIKit
         if pinchGestureMode == .ctrlAndScroll, ctrlDownForPinch {
             let midPointDelta = hypot(midPointDeltaX, midPointDeltaY)
             if abs(originalPinchDelta) > midPointDelta*1.3, midPointDelta < 2 {
-                LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["CTRL"]!, CChar(KEY_ACTION_DOWN), 0)
+                VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["CTRL"]!, CChar(KEY_ACTION_DOWN), 0)
                 ctrlDown = true
             } else {
-                LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["CTRL"]!, CChar(KEY_ACTION_UP), 0)
+                VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["CTRL"]!, CChar(KEY_ACTION_UP), 0)
                 ctrlDown = false
             }
         }
@@ -330,7 +330,7 @@ import UIKit
         guard deltaX != 0 || deltaY != 0 else { return }
         relativeRemainder.dx -= deltaX
         relativeRemainder.dy -= deltaY
-        LiSendMouseMoveEvent(Int16(clamping: Int(deltaX)), Int16(clamping: Int(deltaY)))
+        VLuaDebugSendMouseMoveEvent(Int16(clamping: Int(deltaX)), Int16(clamping: Int(deltaY)))
     }
 
     /// Keep the library's normalized cursor when entering zoom or rebuilding after rotation.

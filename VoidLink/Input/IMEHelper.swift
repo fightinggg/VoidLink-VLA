@@ -167,7 +167,7 @@ final class IMEHelper: NSObject {
         // When we want to send a modified key (like uppercase letters) we need to send the
         // modifier ("shift") separately from the key itself.
         if modifiers != 0 {
-            LiSendKeyboardEvent(Int16(bitPattern: modifierCode), Int8(KEY_ACTION_DOWN), flags)
+            VLuaDebugSendKeyboardEvent(Int16(bitPattern: modifierCode), Int8(KEY_ACTION_DOWN), flags)
         }
         // Let the host know these are not (necessarily) normalized to US English scancodes
         LiSendKeyboardEvent2(Int16(bitPattern: code), Int8(KEY_ACTION_DOWN), flags,
@@ -176,14 +176,14 @@ final class IMEHelper: NSObject {
         LiSendKeyboardEvent2(Int16(bitPattern: code), Int8(KEY_ACTION_UP), flags,
                              Int8(SS_KBE_FLAG_NON_NORMALIZED))
         if modifiers != 0 {
-            LiSendKeyboardEvent(Int16(bitPattern: modifierCode), Int8(KEY_ACTION_UP), flags)
+            VLuaDebugSendKeyboardEvent(Int16(bitPattern: modifierCode), Int8(KEY_ACTION_UP), flags)
         }
     }
 
     private static func sendUnmodifiedKey(_ code: Int16) {
-        LiSendKeyboardEvent(code, Int8(KEY_ACTION_DOWN), 0)
+        VLuaDebugSendKeyboardEvent(code, Int8(KEY_ACTION_DOWN), 0)
         usleep(50_000)
-        LiSendKeyboardEvent(code, Int8(KEY_ACTION_UP), 0)
+        VLuaDebugSendKeyboardEvent(code, Int8(KEY_ACTION_UP), 0)
     }
 
     private static func sendUTF8Text(_ text: String) {

@@ -314,7 +314,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
             touchBegan = false
             twoTouchesDetected = false
             activeTouchesCount = 0
-            LiSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_LEFT)
+            VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_LEFT)
         }
         onboardingMousepadLock.unlock()
     }
@@ -324,7 +324,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
         guard touchPadString == "ARROWPAD" else { return }
         for key in ["UP_ARROW", "DOWN_ARROW", "LEFT_ARROW", "RIGHT_ARROW"] {
             if let code = CommandManager.keyboardButtonMappings[key] {
-                LiSendKeyboardEvent(code, Int8(KEY_ACTION_UP), 0)
+                VLuaDebugSendKeyboardEvent(code, Int8(KEY_ACTION_UP), 0)
             }
         }
         previousButtonMask = Direction.initialStatus.rawValue
@@ -594,6 +594,12 @@ protocol MagnifierOnboardingProbe: AnyObject {
     @objc public var autoTapRepeats: UInt32 = 0;
     private var autoTapCount: UInt32 = 0;
     private var autoTapTimer: SafeTimer?
+
+    // MARK: - Lua widget runtime (VLA)
+    private var vluaVM: VLuaVM?
+    private var vluaHost: VLuaWidgetHost?
+    private var vluaTimer: Timer?
+    private var vluaTouchLocations: [UITouch: CGPoint] = [:]
     
     private let appWindow: UIView
     
@@ -2478,8 +2484,8 @@ protocol MagnifierOnboardingProbe: AnyObject {
             if(pressedButtonMask & Direction.up.rawValue == Direction.up.rawValue) {
                 showLrudDirectionIndicator(with: upIndicator)
                 switch touchPadString {
-                case "WASDPAD": LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["W"]!,Int8(KEY_ACTION_DOWN), 0)
-                case "ARROWPAD": LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["UP_ARROW"]!,Int8(KEY_ACTION_DOWN), 0)
+                case "WASDPAD": VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["W"]!,Int8(KEY_ACTION_DOWN), 0)
+                case "ARROWPAD": VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["UP_ARROW"]!,Int8(KEY_ACTION_DOWN), 0)
                 case "DPAD": self.onScreenControls?.pressDownControllerButton(UP_FLAG)
                 default: break
                 }
@@ -2487,8 +2493,8 @@ protocol MagnifierOnboardingProbe: AnyObject {
             else{
                 self.upIndicator.isHidden = true
                 switch touchPadString {
-                case "WASDPAD": LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["W"]!,Int8(KEY_ACTION_UP), 0)
-                case "ARROWPAD": LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["UP_ARROW"]!,Int8(KEY_ACTION_UP), 0)
+                case "WASDPAD": VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["W"]!,Int8(KEY_ACTION_UP), 0)
+                case "ARROWPAD": VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["UP_ARROW"]!,Int8(KEY_ACTION_UP), 0)
                 case "DPAD": self.onScreenControls?.releaseControllerButton(UP_FLAG)
                 default: break
                 }
@@ -2496,8 +2502,8 @@ protocol MagnifierOnboardingProbe: AnyObject {
             if(pressedButtonMask & Direction.down.rawValue == Direction.down.rawValue){
                 showLrudDirectionIndicator(with: downIndicator)
                 switch touchPadString {
-                case "WASDPAD": LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["S"]!,Int8(KEY_ACTION_DOWN), 0)
-                case "ARROWPAD": LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["DOWN_ARROW"]!,Int8(KEY_ACTION_DOWN), 0)
+                case "WASDPAD": VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["S"]!,Int8(KEY_ACTION_DOWN), 0)
+                case "ARROWPAD": VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["DOWN_ARROW"]!,Int8(KEY_ACTION_DOWN), 0)
                 case "DPAD": self.onScreenControls?.pressDownControllerButton(DOWN_FLAG)
                 default: break
                 }
@@ -2505,8 +2511,8 @@ protocol MagnifierOnboardingProbe: AnyObject {
             else{
                 self.downIndicator.isHidden = true
                 switch touchPadString {
-                case "WASDPAD": LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["S"]!,Int8(KEY_ACTION_UP), 0)
-                case "ARROWPAD": LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["DOWN_ARROW"]!,Int8(KEY_ACTION_UP), 0)
+                case "WASDPAD": VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["S"]!,Int8(KEY_ACTION_UP), 0)
+                case "ARROWPAD": VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["DOWN_ARROW"]!,Int8(KEY_ACTION_UP), 0)
                 case "DPAD": self.onScreenControls?.releaseControllerButton(DOWN_FLAG)
                 default: break
                 }
@@ -2514,8 +2520,8 @@ protocol MagnifierOnboardingProbe: AnyObject {
             if(pressedButtonMask & Direction.left.rawValue == Direction.left.rawValue){
                 showLrudDirectionIndicator(with: leftIndicator)
                 switch touchPadString {
-                case "WASDPAD": LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["A"]!,Int8(KEY_ACTION_DOWN), 0)
-                case "ARROWPAD": LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["LEFT_ARROW"]!,Int8(KEY_ACTION_DOWN), 0)
+                case "WASDPAD": VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["A"]!,Int8(KEY_ACTION_DOWN), 0)
+                case "ARROWPAD": VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["LEFT_ARROW"]!,Int8(KEY_ACTION_DOWN), 0)
                 case "DPAD": self.onScreenControls?.pressDownControllerButton(LEFT_FLAG)
                 default: break
                 }
@@ -2523,8 +2529,8 @@ protocol MagnifierOnboardingProbe: AnyObject {
             else{
                 self.leftIndicator.isHidden = true
                 switch touchPadString {
-                case "WASDPAD": LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["A"]!,Int8(KEY_ACTION_UP), 0)
-                case "ARROWPAD": LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["LEFT_ARROW"]!,Int8(KEY_ACTION_UP), 0)
+                case "WASDPAD": VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["A"]!,Int8(KEY_ACTION_UP), 0)
+                case "ARROWPAD": VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["LEFT_ARROW"]!,Int8(KEY_ACTION_UP), 0)
                 case "DPAD": self.onScreenControls?.releaseControllerButton(LEFT_FLAG)
                 default: break
                 }
@@ -2532,8 +2538,8 @@ protocol MagnifierOnboardingProbe: AnyObject {
             if(pressedButtonMask & Direction.right.rawValue == Direction.right.rawValue){
                 showLrudDirectionIndicator(with: rightIndicator)
                 switch touchPadString {
-                case "WASDPAD": LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["D"]!,Int8(KEY_ACTION_DOWN), 0)
-                case "ARROWPAD": LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["RIGHT_ARROW"]!,Int8(KEY_ACTION_DOWN), 0)
+                case "WASDPAD": VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["D"]!,Int8(KEY_ACTION_DOWN), 0)
+                case "ARROWPAD": VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["RIGHT_ARROW"]!,Int8(KEY_ACTION_DOWN), 0)
                 case "DPAD": self.onScreenControls?.pressDownControllerButton(RIGHT_FLAG)
                 default: break
                 }
@@ -2541,8 +2547,8 @@ protocol MagnifierOnboardingProbe: AnyObject {
             else{
                 self.rightIndicator.isHidden = true
                 switch touchPadString {
-                case "WASDPAD": LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["D"]!,Int8(KEY_ACTION_UP), 0)
-                case "ARROWPAD": LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["RIGHT_ARROW"]!,Int8(KEY_ACTION_UP), 0)
+                case "WASDPAD": VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["D"]!,Int8(KEY_ACTION_UP), 0)
+                case "ARROWPAD": VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["RIGHT_ARROW"]!,Int8(KEY_ACTION_UP), 0)
                 case "DPAD": self.onScreenControls?.releaseControllerButton(RIGHT_FLAG)
                 default: break
                 }
@@ -2561,14 +2567,14 @@ protocol MagnifierOnboardingProbe: AnyObject {
     private func sendLongMouseLeftButtonClickEvent(onboardingSession: UInt64?) {
         DispatchQueue.global(qos: .userInteractive).async {
             guard self.withMousepadOnboardingSession(onboardingSession, perform: {
-                LiSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), BUTTON_LEFT)
+                VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), BUTTON_LEFT)
             }) else { return }
             DispatchQueue.global().asyncAfter(deadline: .now() + self.QUICK_TAP_TIME_INTERVAL) {
                 var dragging = false
                 guard self.withMousepadOnboardingSession(onboardingSession, perform: {
                     dragging = self.quickDoubleTapDetected
                     if !dragging {
-                        LiSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_LEFT)
+                        VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_LEFT)
                     }
                     // Otherwise retain the native button-down state for double-tap dragging.
                 }) else { return }
@@ -2586,11 +2592,11 @@ protocol MagnifierOnboardingProbe: AnyObject {
     private func sendShortMouseLeftButtonClickEvent(onboardingSession: UInt64?) {
         DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) {
             guard self.withMousepadOnboardingSession(onboardingSession, perform: {
-                LiSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), BUTTON_LEFT)
+                VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), BUTTON_LEFT)
             }) else { return }
             DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) {
                 self.withMousepadOnboardingSession(onboardingSession) {
-                    LiSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_LEFT)
+                    VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_LEFT)
                 }
             }
         }
@@ -2606,10 +2612,10 @@ protocol MagnifierOnboardingProbe: AnyObject {
             return
         }
         DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) {
-            LiSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), BUTTON_RIGHT)
+            VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), BUTTON_RIGHT)
             DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) {
                 // Always balance a sent press, even if practice starts meanwhile.
-                LiSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_RIGHT)
+                VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_RIGHT)
             }
         }
     }
@@ -2620,7 +2626,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
         
         if self.inertialScroller.handler == nil {
             self.inertialScroller.handler = {
-                LiSendMouseMoveEvent(
+                VLuaDebugSendMouseMoveEvent(
                     Int16(self.inertialScroller.vector.dx*1.7),
                     Int16(self.inertialScroller.vector.dy*1.7)
                 )
@@ -3141,14 +3147,14 @@ protocol MagnifierOnboardingProbe: AnyObject {
             if !ControllerUtil.gamepadArrivalReported {ControllerUtil.gamepadArrivalReported = true}
         }
         if CommandManager.keyboardButtonMappings.keys.contains(realButtonString) {
-            LiSendKeyboardEvent(CommandManager.keyboardButtonMappings[realButtonString]!,Int8(KEY_ACTION_DOWN), 0)
+            VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings[realButtonString]!,Int8(KEY_ACTION_DOWN), 0)
         }
         if CommandManager.mouseButtonMappings.keys.contains(realButtonString), self.functionalButtonString != "ABSTCHDRAG" {
             let button = Int32(CommandManager.mouseButtonMappings[realButtonString]!)
             if abs(button) == 0xFF {
                 LiSendScrollEvent(button>0 ? 3 : -3)
             }
-            else {LiSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), button)}
+            else {VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), button)}
         }
     }
     
@@ -3197,10 +3203,10 @@ protocol MagnifierOnboardingProbe: AnyObject {
             self.sendOscButtonUpEvent(oscString: buttonString)
         }
         if CommandManager.keyboardButtonMappings.keys.contains(buttonString) {
-            LiSendKeyboardEvent(CommandManager.keyboardButtonMappings[buttonString]!,Int8(KEY_ACTION_UP), 0)
+            VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings[buttonString]!,Int8(KEY_ACTION_UP), 0)
         }
         if CommandManager.mouseButtonMappings.keys.contains(buttonString) {
-            LiSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), Int32(CommandManager.mouseButtonMappings[buttonString]!))
+            VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), Int32(CommandManager.mouseButtonMappings[buttonString]!))
         }
     }
     
@@ -3331,7 +3337,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
             quickDoubleTapDetected = false
             twoTouchesDetected = true
             mousePointerMoved = false
-            LiSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_LEFT)
+            VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_LEFT)
             nativeMousepadHandler?.touchesBegan(current, with: event)
             return true
         }
@@ -3368,6 +3374,108 @@ protocol MagnifierOnboardingProbe: AnyObject {
 #else
         return false
 #endif
+    }
+
+    // MARK: - Lua widget runtime (VLA)
+
+    /// Attach a Lua script to this widget. While a script is attached (and we
+    /// are not in layout edit mode) the widget ignores the legacy
+    /// button/touchpad state machine and forwards touches to the script.
+    @objc(setupVLuaWithScript:)
+    public func setupVLua(withScript script: String) {
+        vluaTimer?.invalidate()
+        vluaTimer = nil
+        vluaTouchLocations.removeAll()
+        self.isMultipleTouchEnabled = true
+        let host = VLuaWidgetHost(widget: self)
+        let vm = VLuaVM(id: self.cmdString.isEmpty ? "widget_\(self.sequence)" : self.cmdString,
+                        script: script,
+                        width: Double(self.bounds.width),
+                        height: Double(self.bounds.height),
+                        host: host)
+        self.vluaHost = host
+        self.vluaVM = vm
+        if let err = vm.loadError {
+            NSLog("[VLA] widget %@ script load error: %@", self.cmdString, err)
+        }
+    }
+
+    @objc public func vluaSetHighlight(_ highlighted: Bool) {
+        if Thread.isMainThread {
+            self.highlightBorder(highlighted: highlighted)
+        } else {
+            DispatchQueue.main.async { [weak self] in
+                self?.highlightBorder(highlighted: highlighted)
+            }
+        }
+    }
+
+    private func vluaTouchesBegan(_ touches: Set<UITouch>) {
+        guard let vm = vluaVM else { return }
+        let wasEmpty = vluaTouchLocations.isEmpty
+        for t in touches { vluaTouchLocations[t] = t.location(in: self) }
+        if wasEmpty, !vluaTouchLocations.isEmpty {
+            _ = vm.callDown()
+        }
+        vluaEnsureTimer()
+    }
+
+    private func vluaTouchesMoved(_ touches: Set<UITouch>) {
+        guard let vm = vluaVM else { return }
+        var dx: CGFloat = 0
+        var dy: CGFloat = 0
+        for t in touches {
+            guard let last = vluaTouchLocations[t] else { continue }
+            let p = t.location(in: self)
+            dx += p.x - last.x
+            dy += p.y - last.y
+            vluaTouchLocations[t] = p
+        }
+        if dx != 0 || dy != 0 {
+            _ = vm.callMove(dx: Double(dx), dy: Double(dy))
+        }
+        vluaEnsureTimer()
+    }
+
+    private func vluaTouchesEnded(_ touches: Set<UITouch>) {
+        guard let vm = vluaVM else { return }
+        let wasActive = !vluaTouchLocations.isEmpty
+        for t in touches { vluaTouchLocations.removeValue(forKey: t) }
+        if wasActive && vluaTouchLocations.isEmpty {
+            _ = vm.callUp()
+        }
+        vluaEnsureTimer()
+    }
+
+    private func vluaTouchesCancelled(_ touches: Set<UITouch>) {
+        guard let vm = vluaVM else { return }
+        let wasActive = !vluaTouchLocations.isEmpty
+        for t in touches { vluaTouchLocations.removeValue(forKey: t) }
+        if wasActive && vluaTouchLocations.isEmpty {
+            _ = vm.callCancel()
+        }
+        vluaEnsureTimer()
+    }
+
+    private func vluaEnsureTimer() {
+        guard let vm = vluaVM else { return }
+        if !vm.hasPendingTimers && vluaTouchLocations.isEmpty {
+            vluaTimer?.invalidate()
+            vluaTimer = nil
+            return
+        }
+        if vluaTimer == nil {
+            let timer = Timer(timeInterval: 0.016, repeats: true) { [weak self] _ in
+                guard let self = self, let vm = self.vluaVM else { return }
+                _ = vm.tick()
+                if !vm.hasPendingTimers && self.vluaTouchLocations.isEmpty {
+                    self.vluaTimer?.invalidate()
+                    self.vluaTimer = nil
+                }
+            }
+            RunLoop.main.add(timer, forMode: .common)
+            vluaTimer = timer
+        }
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -3834,6 +3942,10 @@ protocol MagnifierOnboardingProbe: AnyObject {
     }
     
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if vluaVM != nil && !OnScreenWidgetView.editMode {
+            vluaTouchesMoved(touches)
+            return
+        }
         // super.touchesMoved(touches, with: event)
         if widgetType == .touchPad, !Self.editMode || nativeMousepadGestureActive {
             switch touchPadString {
@@ -3945,7 +4057,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
                 DispatchQueue.global(qos: .userInteractive).async {
                     self.weightedDeltaX = Int(self.deltaX * 1.7 * self.sensitivityFactorX)
                     self.weightedDeltaY = Int(self.deltaY * 1.7 * self.sensitivityFactorY)
-                    if self.firstTouchMoved, !self.scrollEventSent {LiSendMouseMoveEvent(Int16(self.weightedDeltaX), Int16(self.weightedDeltaY))}
+                    if self.firstTouchMoved, !self.scrollEventSent {VLuaDebugSendMouseMoveEvent(Int16(self.weightedDeltaX), Int16(self.weightedDeltaY))}
                     self.updateTouchLocation(touch: touch)
                 }
                 break
@@ -3954,7 +4066,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
                     self.weightedDeltaX = Int(self.deltaX * 1.7 * self.sensitivityFactorX)
                     self.weightedDeltaY = Int(self.deltaY * 1.7 * self.sensitivityFactorY)
                     if self.firstTouchMoved {
-                        LiSendMouseMoveEvent(Int16(self.weightedDeltaX), Int16(self.weightedDeltaY))
+                        VLuaDebugSendMouseMoveEvent(Int16(self.weightedDeltaX), Int16(self.weightedDeltaY))
                         self.trackballVelocity = CGPoint(x: self.weightedDeltaX, y: self.weightedDeltaY)
                         self.stopTrackballMomentum()
                     }
@@ -4147,15 +4259,15 @@ protocol MagnifierOnboardingProbe: AnyObject {
             guard self.withMousepadOnboardingSession(onboardingSession, perform: {}) else { return }
             switch self.mouseButtonAction{
             case .leftButtonDown:
-                LiSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_LEFT)
+                VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_LEFT)
             case .middleButtonDown:
-                LiSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_MIDDLE)
+                VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_MIDDLE)
             case .rightButtonDown:
-                LiSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_RIGHT)
+                VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_RIGHT)
             case .hovering:
                 if !self.mousePointerMoved && !self.quickDoubleTapDetected {self.sendLongMouseLeftButtonClickEvent(onboardingSession: onboardingSession)} // deal with single tap(click)
                 if self.quickDoubleTapDetected { //deal with quick double tap
-                    LiSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_LEFT) //must release the button anyway, because the button is likely being held down since the long click turned into a dragging event.
+                    VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_LEFT) //must release the button anyway, because the button is likely being held down since the long click turned into a dragging event.
                     if !self.mousePointerMoved {self.sendShortMouseLeftButtonClickEvent(onboardingSession: onboardingSession)}
                     self.quickDoubleTapDetected = false
                 }
@@ -4184,11 +4296,11 @@ protocol MagnifierOnboardingProbe: AnyObject {
         DispatchQueue.global(qos: .default).asyncAfter(deadline: .now() + self.mouseButtonActionDelay) {
             switch self.mouseButtonAction{
             case .leftButtonDown:
-                LiSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), BUTTON_LEFT)
+                VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), BUTTON_LEFT)
             case .middleButtonDown:
-                LiSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), BUTTON_MIDDLE)
+                VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), BUTTON_MIDDLE)
             case .rightButtonDown:
-                LiSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), BUTTON_RIGHT)
+                VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), BUTTON_RIGHT)
             case .noClick:
                 if self.quickDoubleTapDetected && !self.comboButtonStrings.isEmpty {
                     self.showl3r3Indicator()
@@ -4476,6 +4588,10 @@ protocol MagnifierOnboardingProbe: AnyObject {
     }
     
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if vluaVM != nil && !OnScreenWidgetView.editMode {
+            vluaTouchesCancelled(touches)
+            return
+        }
         if widgetType == .touchPad, !Self.editMode || nativeMousepadGestureActive {
             switch touchPadString {
             case "MAGNIFIER":
@@ -4495,6 +4611,10 @@ protocol MagnifierOnboardingProbe: AnyObject {
     }
     
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if vluaVM != nil && !OnScreenWidgetView.editMode {
+            vluaTouchesEnded(touches)
+            return
+        }
         self.touchBegan = false
         // super.touchesEnded(touches, with: event)
                 
@@ -4625,16 +4745,16 @@ protocol MagnifierOnboardingProbe: AnyObject {
                 self.onScreenControls?.updateRightTrigger(0x00)
             case "WASDPAD":
                 self.stickWheelAxis.isHidden = usesStyledDirectionPad || touchPointAnchored
-                LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["W"]!,Int8(KEY_ACTION_UP), 0)
-                LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["A"]!,Int8(KEY_ACTION_UP), 0)
-                LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["S"]!,Int8(KEY_ACTION_UP), 0)
-                LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["D"]!,Int8(KEY_ACTION_UP), 0)
+                VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["W"]!,Int8(KEY_ACTION_UP), 0)
+                VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["A"]!,Int8(KEY_ACTION_UP), 0)
+                VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["S"]!,Int8(KEY_ACTION_UP), 0)
+                VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["D"]!,Int8(KEY_ACTION_UP), 0)
             case "ARROWPAD":
                 self.stickWheelAxis.isHidden = usesStyledDirectionPad || touchPointAnchored
-                LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["LEFT_ARROW"]!,Int8(KEY_ACTION_UP), 0)
-                LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["RIGHT_ARROW"]!,Int8(KEY_ACTION_UP), 0)
-                LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["UP_ARROW"]!,Int8(KEY_ACTION_UP), 0)
-                LiSendKeyboardEvent(CommandManager.keyboardButtonMappings["DOWN_ARROW"]!,Int8(KEY_ACTION_UP), 0)
+                VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["LEFT_ARROW"]!,Int8(KEY_ACTION_UP), 0)
+                VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["RIGHT_ARROW"]!,Int8(KEY_ACTION_UP), 0)
+                VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["UP_ARROW"]!,Int8(KEY_ACTION_UP), 0)
+                VLuaDebugSendKeyboardEvent(CommandManager.keyboardButtonMappings["DOWN_ARROW"]!,Int8(KEY_ACTION_UP), 0)
             case "DPAD":
                 self.stickWheelAxis.isHidden = usesStyledDirectionPad || touchPointAnchored
                 DispatchQueue.global().asyncAfter(deadline: .now() + 0){
@@ -6011,6 +6131,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
     }
     
 deinit {
+        vluaTimer?.invalidate()
         // print("onScreenWidgetView deinit \(self.widgetLabel))")
     }
 }

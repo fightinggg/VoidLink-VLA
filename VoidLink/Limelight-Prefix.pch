@@ -28,3 +28,7 @@
 #endif
 
 #import "MetalConfig.h"
+
+#ifdef __OBJC__
+#import "Input/VLua/VLuaDebugHUD.h"
+#endif

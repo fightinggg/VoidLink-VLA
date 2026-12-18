@@ -139,11 +139,11 @@ static const float QUICK_TAP_TIME_INTERVAL = 0.2;
     multiTouchesDetected = false;
     dispatch_time_t delay = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC));
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
-        LiSendMouseButtonEvent(BUTTON_ACTION_PRESS, BUTTON_RIGHT);
+        VLuaDebugSendMouseButtonEvent(BUTTON_ACTION_PRESS, BUTTON_RIGHT);
         Log(LOG_D, @"Sending right mouse button press");
         // Wait 100 ms to simulate a real button press
         dispatch_after(delay, dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
-            LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_RIGHT);
+            VLuaDebugSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_RIGHT);
         });
     });
 }
@@ -167,7 +167,7 @@ static const float QUICK_TAP_TIME_INTERVAL = 0.2;
     [trackpadTouchHandler reset];
     [cursorInertia stop];
     [gestureHandler endGestureWithStartInertialScroll:NO];
-    if (quickTapDetected) LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT);
+    if (quickTapDetected) VLuaDebugSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT);
     quickTapDetected = false;
     quickTapTouch = nil;
     touchLockedForMouseMove = nil;
@@ -204,7 +204,7 @@ static const float QUICK_TAP_TIME_INTERVAL = 0.2;
     if(currentTouches.count >= 2 || (trackpadTouchHandler && multiTouchesDetected)){
         if (trackpadTouchHandler) {
             if (!multiTouchesDetected) {
-                LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT);
+                VLuaDebugSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT);
                 quickTapDetected = false;
                 touchLockedForMouseMove = nil;
                 mousePointerTimestamp = 0;
@@ -298,7 +298,7 @@ static const float QUICK_TAP_TIME_INTERVAL = 0.2;
         // dealing with a second quick tap following the first tap:
         if(self->quickTapDetected){
             // we're in at least the second tap release of the very short time interval after the first tap.
-            LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT); // must release the button anyway, because the button is likely being held down since the long click turned into a dragging event.
+            VLuaDebugSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT); // must release the button anyway, because the button is likely being held down since the long click turned into a dragging event.
             if(!mousePointerMoved) [self sendShortMouseLeftButtonClickEvent]; // if it is a quick tap and the pointer was not moved, we must send another click to simulate double click.
             self->quickTapDetected = false; // reset flag
         }
@@ -364,13 +364,13 @@ static const float QUICK_TAP_TIME_INTERVAL = 0.2;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
         // if (!self->isDragging){
         Log(LOG_D, @"Sending left mouse button press");
-        LiSendMouseButtonEvent(BUTTON_ACTION_PRESS, BUTTON_LEFT);
+        VLuaDebugSendMouseButtonEvent(BUTTON_ACTION_PRESS, BUTTON_LEFT);
         
         // Wait 100 ms to simulate a real button press
         dispatch_time_t delay = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(QUICK_TAP_TIME_INTERVAL * NSEC_PER_SEC));
         dispatch_after(delay, dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
             if(!self->quickTapDetected){
-                LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT);
+                VLuaDebugSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT);
             }
             // else NSLog(@"Left mouse button release cancelled, keep pressing down, turning into dragging...");
         });
@@ -381,9 +381,9 @@ static const float QUICK_TAP_TIME_INTERVAL = 0.2;
 - (void)sendShortMouseLeftButtonClickEvent{
     dispatch_time_t delay = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.05 * NSEC_PER_SEC));
     dispatch_after(delay, dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
-        LiSendMouseButtonEvent(BUTTON_ACTION_PRESS, BUTTON_LEFT);
+        VLuaDebugSendMouseButtonEvent(BUTTON_ACTION_PRESS, BUTTON_LEFT);
         dispatch_after(delay, dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
-            LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT);
+            VLuaDebugSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT);
         });
     });
 }
@@ -398,19 +398,19 @@ static const float QUICK_TAP_TIME_INTERVAL = 0.2;
         // Mark this as touchMoved to avoid a duplicate press on touch up
         self->touchMoved = true;
         
-        LiSendMouseButtonEvent(BUTTON_ACTION_PRESS, BUTTON_LEFT);
+        VLuaDebugSendMouseButtonEvent(BUTTON_ACTION_PRESS, BUTTON_LEFT);
         
         // Wait 100 ms to simulate a real button press
         usleep(100 * 1000);
             
-        LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT);
+        VLuaDebugSendMouseButtonEvent(BUTTON_ACTION_RELEASE, BUTTON_LEFT);
     });
 }
 - (void)remoteButtonLongPressed:(id)sender {
     Log(LOG_D, @"Holding left mouse button");
     
     isDragging = true;
-    LiSendMouseButtonEvent(BUTTON_ACTION_PRESS, BUTTON_LEFT);
+    VLuaDebugSendMouseButtonEvent(BUTTON_ACTION_PRESS, BUTTON_LEFT);
 }
 #endif
 

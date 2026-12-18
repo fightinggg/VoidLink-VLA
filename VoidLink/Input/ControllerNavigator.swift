@@ -440,7 +440,7 @@ final class ControllerNavigator: NSObject {
                     expo: controllerMouseExpo
                 )
                 
-                LiSendMouseMoveEvent(clampedInt16(moveVector.dx), clampedInt16(moveVector.dy))
+                VLuaDebugSendMouseMoveEvent(clampedInt16(moveVector.dx), clampedInt16(moveVector.dy))
 
                 let scrollVector = PublicUtils.controllerMouseScrollVector(
                     stickX: controllerMouseWheelInputX,
@@ -911,12 +911,12 @@ final class ControllerNavigator: NSObject {
         ControllerUtil.listenPrimaryControllerButton(controllerMouseLeftButton){ pressed in
             if ControllerNavigator.shouldBlockAppControllerNavigator {return}
             GamepadNavigationIllustrationHud.updateActionState(for: controllerMouseLeftButton, isInAction: pressed)
-            LiSendMouseButtonEvent(CChar(pressed ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE), BUTTON_LEFT)
+            VLuaDebugSendMouseButtonEvent(CChar(pressed ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE), BUTTON_LEFT)
         }
         ControllerUtil.listenPrimaryControllerButton(controllerMouseRightButton){ pressed in
             if ControllerNavigator.shouldBlockAppControllerNavigator {return}
             GamepadNavigationIllustrationHud.updateActionState(for: controllerMouseRightButton, isInAction: pressed)
-            LiSendMouseButtonEvent(CChar(pressed ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE), BUTTON_RIGHT)
+            VLuaDebugSendMouseButtonEvent(CChar(pressed ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE), BUTTON_RIGHT)
         }
         ControllerUtil.listenPrimaryControllerStick(controllerMouseStick){ offsetVector in
             if ControllerNavigator.shouldBlockAppControllerNavigator {return}

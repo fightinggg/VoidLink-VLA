@@ -32,6 +32,7 @@
 
 - (void) encodeWithCoder:(NSCoder*)encoder {
     [encoder encodeObject:self.name forKey:@"name"];
+    if (self.vluaScript != nil) [encoder encodeObject:self.vluaScript forKey:@"vluaScript"];
     [encoder encodeBool:self.folded forKey:@"folded"];
     [encoder encodeInt32:self.revealMode forKey:@"revealMode"];
     [encoder encodeBool:self.bulkMoveEnabled forKey:@"bulkMoveEnabled"];
@@ -85,6 +86,7 @@
 - (id) initWithCoder:(NSCoder*)decoder {
     if (self = [super init]) {
         self.name = [decoder decodeObjectForKey:@"name"];
+        self.vluaScript = [decoder containsValueForKey:@"vluaScript"] ? [decoder decodeObjectForKey:@"vluaScript"] : nil;
         self.folded = [decoder containsValueForKey:@"folded"] ? [decoder decodeBoolForKey:@"folded"] : false;
         self.revealMode = [decoder containsValueForKey:@"revealMode"] ? [decoder decodeInt32ForKey:@"revealMode"] : coexist;
         self.bulkMoveEnabled = [decoder containsValueForKey:@"bulkMoveEnabled"] ? [decoder decodeBoolForKey:@"bulkMoveEnabled"] : true;

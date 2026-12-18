@@ -503,7 +503,7 @@ private typealias VLDeviceMotion = CMDeviceMotion
         if mapGyroTo == MapGyroTo.mapGyroToMouse {
             yaw = yawSource*sensitvityYaw*widgetYawFactor*30
             pitch = pitchSource*sensitvityPitch*widgetPitchFactor*30
-            LiSendMouseMoveEvent(Int16(yaw),Int16(pitch))
+            VLuaDebugSendMouseMoveEvent(Int16(yaw),Int16(pitch))
         }
         
         //guard let onScreenControls = onScreenControls else { return }

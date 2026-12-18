@@ -245,7 +245,7 @@ import UIKit
             switch touch.phase {
             case .began where PencilHandler.pencilAndHoverMode == .pencilToMouse:
                 streamView.updateCursorLocation(location, isMouse: false)
-                LiSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), BUTTON_LEFT)
+                VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), BUTTON_LEFT)
             case .began where PencilHandler.pencilAndHoverMode == .pencilToTouch:
                 LiSendTouchEvent(UInt8(LI_TOUCH_EVENT_DOWN), 666666, Float(normalizedLocation.x), Float(normalizedLocation.y), Float((touch.force/touch.maximumPossibleForce)/sin(touch.altitudeAngle)), 0, 0, getRotation(fromAzimuthAngle: Float(touch.azimuthAngle(in: streamView))))
             case .moved where PencilHandler.pencilAndHoverMode == .pencilToMouse:
@@ -255,7 +255,7 @@ import UIKit
             case .ended where PencilHandler.pencilAndHoverMode == .pencilToMouse,
                  .cancelled where PencilHandler.pencilAndHoverMode == .pencilToMouse:
                 streamView.updateCursorLocation(location, isMouse: false)
-                LiSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_LEFT)
+                VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), BUTTON_LEFT)
             case .ended where PencilHandler.pencilAndHoverMode == .pencilToTouch,
                  .cancelled where PencilHandler.pencilAndHoverMode == .pencilToTouch:
                 LiSendTouchEvent(UInt8(LI_TOUCH_EVENT_UP), 666666, Float(normalizedLocation.x), Float(normalizedLocation.y), 0, 0, 0, 0)

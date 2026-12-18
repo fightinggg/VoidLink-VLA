@@ -11,6 +11,9 @@
 @import ImageIO;
 
 #import "MainFrameViewController.h"
+#if !TARGET_OS_TV
+#import "VLAPreviewViewController.h"
+#endif
 #import "SceneDelegate.h"
 #import "CryptoManager.h"
 #import "HttpManager.h"
@@ -73,6 +76,9 @@ static NSArray<UIBarButtonItem *> *VLBarButtonItems(UIBarButtonItem *first, UIBa
     UILabel* waterMark;
     UIBarButtonItem* _addHostButton;
     UIBarButtonItem* _helpButton;
+#if !TARGET_OS_TV
+    UIBarButtonItem* _uiPreviewButton;
+#endif
 #if !TARGET_OS_TV
     UIBarButtonItem *_usbHostsButton;
 #endif
@@ -2054,6 +2060,23 @@ static NSMutableSet* hostList;
     return barItem;
 }
 
+#if !TARGET_OS_TV
+- (UIBarButtonItem *)createUIPreviewButton {
+    UIBarButtonItem *item = [[UIBarButtonItem alloc] initWithTitle:@"UI" style:UIBarButtonItemStylePlain target:self action:@selector(uiPreviewButtonTapped)];
+    item.accessibilityLabel = @"离线 UI 预览";
+    item.tintColor = ThemeManager.appPrimaryColor;
+    NSDictionary *attrs = @{NSFontAttributeName: [UIFont systemFontOfSize:15 weight:UIFontWeightSemibold]};
+    [item setTitleTextAttributes:attrs forState:UIControlStateNormal];
+    return item;
+}
+
+- (void)uiPreviewButtonTapped {
+    VLAPreviewViewController *vc = [[VLAPreviewViewController alloc] init];
+    vc.modalPresentationStyle = UIModalPresentationFullScreen;
+    [self presentViewController:vc animated:YES completion:nil];
+}
+#endif
+
 - (UIBarButtonItem *)createHelpButton{
     // 创建按钮
     CGFloat buttonHeight = 30;
@@ -2187,6 +2210,9 @@ static NSMutableSet* hostList;
     if (_settingsButton) [barButtonItems addObject:_settingsButton];
     if (_profilesButton) [barButtonItems addObject:_profilesButton];
     if (_addHostButton) [barButtonItems addObject:_addHostButton];
+#if !TARGET_OS_TV
+    if (_uiPreviewButton) [barButtonItems addObject:_uiPreviewButton];
+#endif
     if (_helpButton) [barButtonItems addObject:_helpButton];
     if (_upButton) [barButtonItems addObject:_upButton];
     if (_hostSettingsButton) [barButtonItems addObject:_hostSettingsButton];
@@ -2239,6 +2265,9 @@ static NSMutableSet* hostList;
     }
     self->_addHostButton = [self createAddHostButton];
     self->_helpButton = [self createHelpButton];
+#if !TARGET_OS_TV
+    self->_uiPreviewButton = [self createUIPreviewButton];
+#endif
     if (PublicUtils.liquidGlassEnabled) {
         if (@available(iOS 26.0, *)) {
             // _addHostButton.hidesSharedBackground = true;
@@ -2323,6 +2352,7 @@ static NSMutableSet* hostList;
         _profilesButton.sharesBackground = false;
         _addHostButton.sharesBackground = false;
         _helpButton.sharesBackground = false;
+        _uiPreviewButton.sharesBackground = false;
         _hostSettingsButton.sharesBackground = false;
      }
 #endif
@@ -2991,7 +3021,10 @@ static NSMutableSet* hostList;
 #if TARGET_OS_TV
     return @[];
 #else
-    NSMutableArray<UIBarButtonItem *> *items = [VLBarButtonItems(_helpButton, _addHostButton) mutableCopy];
+    NSMutableArray<UIBarButtonItem *> *items = [NSMutableArray array];
+    if (_helpButton) [items addObject:_helpButton];
+    if (_addHostButton) [items addObject:_addHostButton];
+    if (_uiPreviewButton) [items addObject:_uiPreviewButton];
     if (![self needsUSBTip] &&
         [USBStreamTunnel detectedHosts].count == 0) return items;
     if (!_usbHostsButton) {

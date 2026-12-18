@@ -334,6 +334,43 @@
 		FBD3495019FF2174002D2A60 /* SettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBD3494F19FF2174002D2A60 /* SettingsViewController.swift */; };
 		FBD3495319FF36FB002D2A60 /* SWRevealViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = FBD3495219FF36FB002D2A60 /* SWRevealViewController.m */; };
 		FBD349621A0089F6002D2A60 /* DataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBD349611A0089F6002D2A60 /* DataManager.swift */; };
+		AA0000000000000000001002 /* VLuaVM.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001001 /* VLuaVM.swift */; };
+		AA0000000000000000001004 /* VLuaWidgetHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001003 /* VLuaWidgetHost.swift */; };
+		AA0000000000000000001007 /* VLuaDebug.m in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001006 /* VLuaDebug.m */; };
+		AA000000000000000000100A /* VLuaDebugHUD.m in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001009 /* VLuaDebugHUD.m */; };
+		AA000000000000000000100C /* lua/lapi.c in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000100B /* lua/lapi.c */; };
+		AA000000000000000000100E /* lua/lauxlib.c in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000100D /* lua/lauxlib.c */; };
+		AA0000000000000000001010 /* lua/lbaselib.c in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000100F /* lua/lbaselib.c */; };
+		AA0000000000000000001012 /* lua/lcode.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001011 /* lua/lcode.c */; };
+		AA0000000000000000001014 /* lua/lcorolib.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001013 /* lua/lcorolib.c */; };
+		AA0000000000000000001016 /* lua/lctype.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001015 /* lua/lctype.c */; };
+		AA0000000000000000001018 /* lua/ldblib.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001017 /* lua/ldblib.c */; };
+		AA000000000000000000101A /* lua/ldebug.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001019 /* lua/ldebug.c */; };
+		AA000000000000000000101C /* lua/ldo.c in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000101B /* lua/ldo.c */; };
+		AA000000000000000000101E /* lua/ldump.c in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000101D /* lua/ldump.c */; };
+		AA0000000000000000001020 /* lua/lfunc.c in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000101F /* lua/lfunc.c */; };
+		AA0000000000000000001022 /* lua/lgc.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001021 /* lua/lgc.c */; };
+		AA0000000000000000001024 /* lua/linit.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001023 /* lua/linit.c */; };
+		AA0000000000000000001026 /* lua/liolib.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001025 /* lua/liolib.c */; };
+		AA0000000000000000001028 /* lua/llex.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001027 /* lua/llex.c */; };
+		AA000000000000000000102A /* lua/lmathlib.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001029 /* lua/lmathlib.c */; };
+		AA000000000000000000102C /* lua/lmem.c in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000102B /* lua/lmem.c */; };
+		AA000000000000000000102E /* lua/loadlib.c in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000102D /* lua/loadlib.c */; };
+		AA0000000000000000001030 /* lua/lobject.c in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000102F /* lua/lobject.c */; };
+		AA0000000000000000001032 /* lua/lopcodes.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001031 /* lua/lopcodes.c */; };
+		AA0000000000000000001034 /* lua/loslib.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001033 /* lua/loslib.c */; };
+		AA0000000000000000001036 /* lua/lparser.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001035 /* lua/lparser.c */; };
+		AA0000000000000000001038 /* lua/lstate.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001037 /* lua/lstate.c */; };
+		AA000000000000000000103A /* lua/lstring.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001039 /* lua/lstring.c */; };
+		AA000000000000000000103C /* lua/lstrlib.c in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000103B /* lua/lstrlib.c */; };
+		AA000000000000000000103E /* lua/ltable.c in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000103D /* lua/ltable.c */; };
+		AA0000000000000000001040 /* lua/ltablib.c in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000103F /* lua/ltablib.c */; };
+		AA0000000000000000001042 /* lua/ltm.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001041 /* lua/ltm.c */; };
+		AA0000000000000000001044 /* lua/lundump.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001043 /* lua/lundump.c */; };
+		AA0000000000000000001046 /* lua/lutf8lib.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001045 /* lua/lutf8lib.c */; };
+		AA0000000000000000001048 /* lua/lvm.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001047 /* lua/lvm.c */; };
+		AA000000000000000000104A /* lua/lzio.c in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001049 /* lua/lzio.c */; };
+		AA000000000000000000104D /* VLAPreviewViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000104C /* VLAPreviewViewController.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -670,6 +707,46 @@
 		FBD3495119FF36FB002D2A60 /* SWRevealViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SWRevealViewController.h; sourceTree = "<group>"; };
 		FBD3495219FF36FB002D2A60 /* SWRevealViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SWRevealViewController.m; sourceTree = "<group>"; };
 		FBD349611A0089F6002D2A60 /* DataManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = DataManager.swift; path = Database/DataManager.swift; sourceTree = "<group>"; };
+		AA0000000000000000001001 /* VLuaVM.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VLuaVM.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001003 /* VLuaWidgetHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VLuaWidgetHost.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001005 /* VLuaDebug.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "VLuaDebug.h"; sourceTree = "<group>"; };
+		AA0000000000000000001006 /* VLuaDebug.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "VLuaDebug.m"; sourceTree = "<group>"; };
+		AA0000000000000000001008 /* VLuaDebugHUD.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "VLuaDebugHUD.h"; sourceTree = "<group>"; };
+		AA0000000000000000001009 /* VLuaDebugHUD.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "VLuaDebugHUD.m"; sourceTree = "<group>"; };
+		AA000000000000000000100B /* lua/lapi.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lapi.c"; sourceTree = "<group>"; };
+		AA000000000000000000100D /* lua/lauxlib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lauxlib.c"; sourceTree = "<group>"; };
+		AA000000000000000000100F /* lua/lbaselib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lbaselib.c"; sourceTree = "<group>"; };
+		AA0000000000000000001011 /* lua/lcode.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lcode.c"; sourceTree = "<group>"; };
+		AA0000000000000000001013 /* lua/lcorolib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lcorolib.c"; sourceTree = "<group>"; };
+		AA0000000000000000001015 /* lua/lctype.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lctype.c"; sourceTree = "<group>"; };
+		AA0000000000000000001017 /* lua/ldblib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/ldblib.c"; sourceTree = "<group>"; };
+		AA0000000000000000001019 /* lua/ldebug.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/ldebug.c"; sourceTree = "<group>"; };
+		AA000000000000000000101B /* lua/ldo.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/ldo.c"; sourceTree = "<group>"; };
+		AA000000000000000000101D /* lua/ldump.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/ldump.c"; sourceTree = "<group>"; };
+		AA000000000000000000101F /* lua/lfunc.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lfunc.c"; sourceTree = "<group>"; };
+		AA0000000000000000001021 /* lua/lgc.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lgc.c"; sourceTree = "<group>"; };
+		AA0000000000000000001023 /* lua/linit.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/linit.c"; sourceTree = "<group>"; };
+		AA0000000000000000001025 /* lua/liolib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/liolib.c"; sourceTree = "<group>"; };
+		AA0000000000000000001027 /* lua/llex.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/llex.c"; sourceTree = "<group>"; };
+		AA0000000000000000001029 /* lua/lmathlib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lmathlib.c"; sourceTree = "<group>"; };
+		AA000000000000000000102B /* lua/lmem.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lmem.c"; sourceTree = "<group>"; };
+		AA000000000000000000102D /* lua/loadlib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/loadlib.c"; sourceTree = "<group>"; };
+		AA000000000000000000102F /* lua/lobject.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lobject.c"; sourceTree = "<group>"; };
+		AA0000000000000000001031 /* lua/lopcodes.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lopcodes.c"; sourceTree = "<group>"; };
+		AA0000000000000000001033 /* lua/loslib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/loslib.c"; sourceTree = "<group>"; };
+		AA0000000000000000001035 /* lua/lparser.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lparser.c"; sourceTree = "<group>"; };
+		AA0000000000000000001037 /* lua/lstate.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lstate.c"; sourceTree = "<group>"; };
+		AA0000000000000000001039 /* lua/lstring.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lstring.c"; sourceTree = "<group>"; };
+		AA000000000000000000103B /* lua/lstrlib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lstrlib.c"; sourceTree = "<group>"; };
+		AA000000000000000000103D /* lua/ltable.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/ltable.c"; sourceTree = "<group>"; };
+		AA000000000000000000103F /* lua/ltablib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/ltablib.c"; sourceTree = "<group>"; };
+		AA0000000000000000001041 /* lua/ltm.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/ltm.c"; sourceTree = "<group>"; };
+		AA0000000000000000001043 /* lua/lundump.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lundump.c"; sourceTree = "<group>"; };
+		AA0000000000000000001045 /* lua/lutf8lib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lutf8lib.c"; sourceTree = "<group>"; };
+		AA0000000000000000001047 /* lua/lvm.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lvm.c"; sourceTree = "<group>"; };
+		AA0000000000000000001049 /* lua/lzio.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "lua/lzio.c"; sourceTree = "<group>"; };
+		AA000000000000000000104B /* VLAPreviewViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "VLAPreviewViewController.h"; sourceTree = "<group>"; };
+		AA000000000000000000104C /* VLAPreviewViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "VLAPreviewViewController.m"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -1053,6 +1130,7 @@
 		FB89460919F646E200339C8A /* Input */ = {
 			isa = PBXGroup;
 			children = (
+				AA000000000000000000104E /* VLua */,
 				84351B052C29ACAF00A77989 /* CustomOSC */,
 				A76B00022FFCC00100000002 /* GameSirG8MFiRumbler.swift */,
 				B76B00022FFCC00100000002 /* KishiV3ProXLRumbler.swift */,
@@ -1176,6 +1254,7 @@
 		FB89462319F646E200339C8A /* ViewControllers */ = {
 			isa = PBXGroup;
 			children = (
+				AA000000000000000000104F /* VLA */,
 				84351B242C29AD2E00A77989 /* CustomOSCViewControl */,
 				84591A502BE1625E006AAB10 /* CustomEdgeSlideGestureRecognizer.m */,
 				84591A4F2BE16240006AAB10 /* CustomEdgeSlideGestureRecognizer.h */,
@@ -1304,6 +1383,60 @@
 				98D5856F1C0ED0E800F6CC00 /* TemporarySettings.swift */,
 			);
 			name = Database;
+			sourceTree = "<group>";
+		};
+		AA000000000000000000104E /* VLua */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000001001 /* VLuaVM.swift */,
+				AA0000000000000000001003 /* VLuaWidgetHost.swift */,
+				AA0000000000000000001005 /* VLuaDebug.h */,
+				AA0000000000000000001006 /* VLuaDebug.m */,
+				AA0000000000000000001008 /* VLuaDebugHUD.h */,
+				AA0000000000000000001009 /* VLuaDebugHUD.m */,
+				AA000000000000000000100B /* lua/lapi.c */,
+				AA000000000000000000100D /* lua/lauxlib.c */,
+				AA000000000000000000100F /* lua/lbaselib.c */,
+				AA0000000000000000001011 /* lua/lcode.c */,
+				AA0000000000000000001013 /* lua/lcorolib.c */,
+				AA0000000000000000001015 /* lua/lctype.c */,
+				AA0000000000000000001017 /* lua/ldblib.c */,
+				AA0000000000000000001019 /* lua/ldebug.c */,
+				AA000000000000000000101B /* lua/ldo.c */,
+				AA000000000000000000101D /* lua/ldump.c */,
+				AA000000000000000000101F /* lua/lfunc.c */,
+				AA0000000000000000001021 /* lua/lgc.c */,
+				AA0000000000000000001023 /* lua/linit.c */,
+				AA0000000000000000001025 /* lua/liolib.c */,
+				AA0000000000000000001027 /* lua/llex.c */,
+				AA0000000000000000001029 /* lua/lmathlib.c */,
+				AA000000000000000000102B /* lua/lmem.c */,
+				AA000000000000000000102D /* lua/loadlib.c */,
+				AA000000000000000000102F /* lua/lobject.c */,
+				AA0000000000000000001031 /* lua/lopcodes.c */,
+				AA0000000000000000001033 /* lua/loslib.c */,
+				AA0000000000000000001035 /* lua/lparser.c */,
+				AA0000000000000000001037 /* lua/lstate.c */,
+				AA0000000000000000001039 /* lua/lstring.c */,
+				AA000000000000000000103B /* lua/lstrlib.c */,
+				AA000000000000000000103D /* lua/ltable.c */,
+				AA000000000000000000103F /* lua/ltablib.c */,
+				AA0000000000000000001041 /* lua/ltm.c */,
+				AA0000000000000000001043 /* lua/lundump.c */,
+				AA0000000000000000001045 /* lua/lutf8lib.c */,
+				AA0000000000000000001047 /* lua/lvm.c */,
+				AA0000000000000000001049 /* lua/lzio.c */,
+			);
+			path = VLua;
+			sourceTree = "<group>";
+		};
+		AA000000000000000000104F /* VLA */ = {
+			isa = PBXGroup;
+			children = (
+				AA000000000000000000104B /* VLAPreviewViewController.h */,
+				AA000000000000000000104C /* VLAPreviewViewController.m */,
+			);
+			path = VLA;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -1831,6 +1964,43 @@
 				84351B2D2C29AD6100A77989 /* ToolBarContainerView.m in Sources */,
 				18E4BCEA2E891895000A8657 /* MotionHandler.swift in Sources */,
 				988FCD41293B091B003050E2 /* KeyboardInputField.m in Sources */,
+				AA0000000000000000001002 /* VLuaVM.swift in Sources */,
+				AA0000000000000000001004 /* VLuaWidgetHost.swift in Sources */,
+				AA0000000000000000001007 /* VLuaDebug.m in Sources */,
+				AA000000000000000000100A /* VLuaDebugHUD.m in Sources */,
+				AA000000000000000000100C /* lua/lapi.c in Sources */,
+				AA000000000000000000100E /* lua/lauxlib.c in Sources */,
+				AA0000000000000000001010 /* lua/lbaselib.c in Sources */,
+				AA0000000000000000001012 /* lua/lcode.c in Sources */,
+				AA0000000000000000001014 /* lua/lcorolib.c in Sources */,
+				AA0000000000000000001016 /* lua/lctype.c in Sources */,
+				AA0000000000000000001018 /* lua/ldblib.c in Sources */,
+				AA000000000000000000101A /* lua/ldebug.c in Sources */,
+				AA000000000000000000101C /* lua/ldo.c in Sources */,
+				AA000000000000000000101E /* lua/ldump.c in Sources */,
+				AA0000000000000000001020 /* lua/lfunc.c in Sources */,
+				AA0000000000000000001022 /* lua/lgc.c in Sources */,
+				AA0000000000000000001024 /* lua/linit.c in Sources */,
+				AA0000000000000000001026 /* lua/liolib.c in Sources */,
+				AA0000000000000000001028 /* lua/llex.c in Sources */,
+				AA000000000000000000102A /* lua/lmathlib.c in Sources */,
+				AA000000000000000000102C /* lua/lmem.c in Sources */,
+				AA000000000000000000102E /* lua/loadlib.c in Sources */,
+				AA0000000000000000001030 /* lua/lobject.c in Sources */,
+				AA0000000000000000001032 /* lua/lopcodes.c in Sources */,
+				AA0000000000000000001034 /* lua/loslib.c in Sources */,
+				AA0000000000000000001036 /* lua/lparser.c in Sources */,
+				AA0000000000000000001038 /* lua/lstate.c in Sources */,
+				AA000000000000000000103A /* lua/lstring.c in Sources */,
+				AA000000000000000000103C /* lua/lstrlib.c in Sources */,
+				AA000000000000000000103E /* lua/ltable.c in Sources */,
+				AA0000000000000000001040 /* lua/ltablib.c in Sources */,
+				AA0000000000000000001042 /* lua/ltm.c in Sources */,
+				AA0000000000000000001044 /* lua/lundump.c in Sources */,
+				AA0000000000000000001046 /* lua/lutf8lib.c in Sources */,
+				AA0000000000000000001048 /* lua/lvm.c in Sources */,
+				AA000000000000000000104A /* lua/lzio.c in Sources */,
+				AA000000000000000000104D /* VLAPreviewViewController.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2332,6 +2502,8 @@
 					"VOIDLINK_EASYTIER_PROBE=1",
 				);
 				HEADER_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/VoidLink",
+					"$(PROJECT_DIR)/VoidLink/Input/VLua/lua",
 					"$(inherited)",
 					"$(PROJECT_DIR)/third_party/moonlight-audio-haptics/include",
 					"$(TOOLCHAIN_DIR)/usr/include",
@@ -2389,6 +2561,8 @@
 				SWIFT_SWIFT3_OBJC_INFERENCE = Default;
 				SWIFT_VERSION = 5.0;
 				WRAPPER_EXTENSION = app;
+				CLANG_ENABLE_EXPLICIT_MODULES = NO;
+				SWIFT_ENABLE_EXPLICIT_MODULES = NO;
 			};
 			name = Debug;
 		};
@@ -2405,6 +2579,8 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "VoidLink/Limelight-Prefix.pch";
 				HEADER_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/VoidLink",
+					"$(PROJECT_DIR)/VoidLink/Input/VLua/lua",
 					"$(inherited)",
 					"$(PROJECT_DIR)/third_party/moonlight-audio-haptics/include",
 					"$(TOOLCHAIN_DIR)/usr/include",
@@ -2461,6 +2637,8 @@
 				SWIFT_SWIFT3_OBJC_INFERENCE = Default;
 				SWIFT_VERSION = 5.0;
 				WRAPPER_EXTENSION = app;
+				CLANG_ENABLE_EXPLICIT_MODULES = NO;
+				SWIFT_ENABLE_EXPLICIT_MODULES = NO;
 			};
 			name = Release;
 		};

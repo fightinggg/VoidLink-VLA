@@ -23,6 +23,8 @@ NS_ASSUME_NONNULL_BEGIN
 @interface OnScreenButtonState : NSObject  <NSCoding, NSSecureCoding>
 
 @property NSString *name;
+/// Optional Lua script for the VLA widget runtime (empty/nil = legacy widget).
+@property (nonatomic, copy, nullable) NSString *vluaScript;
 @property NSString *alias;
 @property (nonatomic, assign) BOOL folded;
 @property (nonatomic, assign) uint8_t revealMode;

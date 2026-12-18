@@ -3,6 +3,10 @@
 //
 
 #include <Limelight.h>
+#include "Input/VLua/lua/lua.h"
+#include "Input/VLua/lua/lauxlib.h"
+#include "Input/VLua/lua/lualib.h"
+#include "Input/VLua/VLuaDebug.h"
 #import <UIKit/UIKit.h>
 #import "KeyboardSupport.h"
 #import "KeyboardInputField.h"

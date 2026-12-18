@@ -1,0 +1,15 @@
+{
+  "name": "英雄联盟·亚索 VLA",
+  "screen_ref": { "width": 852, "height": 393, "note": "iPhone landscape reference; all positions are normalized, all sizes are points on this reference" },
+  "folder": { "alias": "收起", "position": [0.20, 0.105], "size_pt": [61, 39] },
+  "widgets": [
+    { "id": "wasd", "type": "legacy", "cmd": "WASDPAD", "alias": "移动", "position": [0.16, 0.60], "size_pt": [230, 213], "in_folder": true },
+    { "id": "q_wheel", "type": "vla", "shape": "round", "alias": "Q", "position": [0.752, 0.83], "size_pt": [92, 92], "script": "yasuo_q.lua", "in_folder": true },
+    { "id": "a_wheel", "type": "vla", "shape": "round", "alias": "A", "position": [0.895, 0.79], "size_pt": [104, 104], "script": "yasuo_a.lua", "in_folder": true },
+    { "id": "e_skill", "type": "vla", "shape": "round", "alias": "E", "position": [0.772, 0.565], "size_pt": [72, 72], "script": "yasuo_e.lua", "in_folder": true },
+    { "id": "r_skill", "type": "vla", "shape": "round", "alias": "R", "position": [0.90, 0.50], "size_pt": [72, 72], "script": "yasuo_r.lua", "in_folder": true },
+    { "id": "flash", "type": "vla", "shape": "round", "alias": "闪", "position": [0.815, 0.30], "size_pt": [60, 60], "script": "yasuo_flash.lua", "in_folder": true },
+    { "id": "ignite", "type": "vla", "shape": "round", "alias": "燃", "position": [0.94, 0.27], "size_pt": [58, 58], "script": "yasuo_ignite.lua", "in_folder": true },
+    { "id": "esc", "type": "vla", "shape": "square", "alias": "Esc", "position": [0.10, 0.105], "size_pt": [60, 39], "script": "esc.lua", "in_folder": false }
+  ]
+}

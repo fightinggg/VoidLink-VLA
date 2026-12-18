@@ -748,10 +748,10 @@ import UIKit
         if releaseOnly {
             for keyStr in cmdStrings.reversed() {
                 if let keyCode = CommandManager.keyboardButtonMappings[keyStr] {
-                    LiSendKeyboardEvent(keyCode, Int8(KEY_ACTION_UP), 0)  // 释放按键
+                    VLuaDebugSendKeyboardEvent(keyCode, Int8(KEY_ACTION_UP), 0)  // 释放按键
                 }
                 if let mouseButtonCode = CommandManager.mouseButtonMappings[keyStr]{
-                    LiSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), mouseButtonCode)
+                    VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), mouseButtonCode)
                 }
             }
             return
@@ -763,10 +763,10 @@ import UIKit
                 if pressOnly {return}
                 for keyStr in cmdStrings.reversed() { // 从后往前释放按键
                     if let keyCode = CommandManager.keyboardButtonMappings[keyStr] {
-                        LiSendKeyboardEvent(keyCode, Int8(KEY_ACTION_UP), 0)  // 释放按键
+                        VLuaDebugSendKeyboardEvent(keyCode, Int8(KEY_ACTION_UP), 0)  // 释放按键
                     }
                     if let mouseButtonCode = CommandManager.mouseButtonMappings[keyStr]{
-                        LiSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), mouseButtonCode)
+                        VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_RELEASE), mouseButtonCode)
                     }
                 }
             }
@@ -775,9 +775,9 @@ import UIKit
         // 获取当前按键的映射值
         if let keyCode = CommandManager.keyboardButtonMappings[cmdStrings[index]] {
             // 发送当前按键的按下事件
-            LiSendKeyboardEvent(keyCode, Int8(KEY_ACTION_DOWN), 0)
+            VLuaDebugSendKeyboardEvent(keyCode, Int8(KEY_ACTION_DOWN), 0)
         } else if let mouseButtonCode = CommandManager.mouseButtonMappings[cmdStrings[index]]{
-            LiSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), mouseButtonCode)
+            VLuaDebugSendMouseButtonEvent(CChar(BUTTON_ACTION_PRESS), mouseButtonCode)
         } else {
             print("No mapping found for \(cmdStrings[index])")
         }
@@ -790,7 +790,7 @@ import UIKit
     @objc public func sendKeyComboDown(keyboardCmdStrings: [String]) { // we need a large delay for WAN streaming
         for keyStr in keyboardCmdStrings {
             if let keyCode = CommandManager.keyboardButtonMappings[keyStr] {
-                LiSendKeyboardEvent(keyCode, Int8(KEY_ACTION_DOWN), 0)  // 释放按键
+                VLuaDebugSendKeyboardEvent(keyCode, Int8(KEY_ACTION_DOWN), 0)  // 释放按键
             }
         }
     }
@@ -798,7 +798,7 @@ import UIKit
     @objc public func sendKeyComboUp(keyboardCmdStrings: [String]) { // we need a large delay for WAN streaming
         for keyStr in keyboardCmdStrings {
             if let keyCode = CommandManager.keyboardButtonMappings[keyStr] {
-                LiSendKeyboardEvent(keyCode, Int8(KEY_ACTION_UP), 0)  // 释放按键
+                VLuaDebugSendKeyboardEvent(keyCode, Int8(KEY_ACTION_UP), 0)  // 释放按键
             }
         }
         return

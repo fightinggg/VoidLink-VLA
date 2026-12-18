@@ -18,6 +18,7 @@
 #import "ControllerSupport.h"
 #import "KeyboardSupport.h"
 #import "VoidLink-Swift.h"
+#import "VLua/VLuaDebugHUD.h"
 #import "NativeTouchPointer.h"
 #if !TARGET_OS_TV
 #import "NativeTouchHandler.h"
@@ -164,6 +165,7 @@ static const double X1_MOUSE_SPEED_DIVISOR = 2.5;
     self->comboKeyModifierFlags = (UIKeyModifierControl|UIKeyModifierAlternate|UIKeyModifierShift);
 
     self->_streamFrameTopLayerView = topLayerView;
+    [[VLuaDebugHUD shared] attachToView:topLayerView];
     self->_interactionDelegate = interactionDelegate;
     // A settings/viewport reconfiguration must not restore the pre-resolution-change ratio.
     if (!(self.streamAspectRatio > 0)) {
@@ -692,9 +694,9 @@ static const double X1_MOUSE_SPEED_DIVISOR = 2.5;
     NSLog(@"StreamView received Menu tap");
     [keyInputField resignFirstResponder];
     [keyInputField removeFromSuperview];
-    LiSendKeyboardEvent(0x0d, KEY_ACTION_DOWN, 0);
+    VLuaDebugSendKeyboardEvent(0x0d, KEY_ACTION_DOWN, 0);
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(50 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-        LiSendKeyboardEvent(0x0d, KEY_ACTION_UP, 0);
+        VLuaDebugSendKeyboardEvent(0x0d, KEY_ACTION_UP, 0);
         if(self->tvOSRemoteTextInputLoopActive) [self restartTVOSTextInputSession];
     });
 }
@@ -1175,6 +1177,7 @@ static const double X1_MOUSE_SPEED_DIVISOR = 2.5;
                     
                     [widgetView accessWidgetAttributes];
                     
+                    if (buttonState.vluaScript.length > 0) [widgetView setupVLuaWithScript:buttonState.vluaScript];
                     [widgetView setupAtrributedText]; // rely on "labeledFolder cmd"
                 }
                 else if(buttonState.widgetType == LegacyOnScreenControls) hasLegacyWidget = true;
@@ -1248,6 +1251,7 @@ static const double X1_MOUSE_SPEED_DIVISOR = 2.5;
                         widget.sizeReference = [self getCurrentWidgetSizeReference];
                         [widget setupAutoTapTimer];
                         [widget setupInertialScrollerWithFps:self->settings.framerate.intValue];
+                        if (state.vluaScript.length > 0) [widget setupVLuaWithScript:state.vluaScript];
                     }];
                     self->_embeddedWidgetSequences = sequences;
                     destination.widgetLabel = profile.name;
@@ -1619,17 +1623,17 @@ static CGFloat previousRollAngle = 0;
         if (isToggleable){
             //	(@"keycode %x", keyCode);
             if (isOn){
-                LiSendKeyboardEvent(keyCode, KEY_ACTION_DOWN, 0);
+                VLuaDebugSendKeyboardEvent(keyCode, KEY_ACTION_DOWN, 0);
                 [keysDown addObject:@(keyCode)];
             } else {
-                LiSendKeyboardEvent(keyCode, KEY_ACTION_UP, 0);
+                VLuaDebugSendKeyboardEvent(keyCode, KEY_ACTION_UP, 0);
                 [keysDown removeObject:@(keyCode)];
             }
         }
         else {
-            LiSendKeyboardEvent(keyCode, KEY_ACTION_DOWN, 0);
+            VLuaDebugSendKeyboardEvent(keyCode, KEY_ACTION_DOWN, 0);
             usleep(50 * 1000);
-            LiSendKeyboardEvent(keyCode, KEY_ACTION_UP, 0);
+            VLuaDebugSendKeyboardEvent(keyCode, KEY_ACTION_UP, 0);
         }
     }
 }
@@ -1683,7 +1687,7 @@ static CGFloat previousRollAngle = 0;
                 }
                 
                 if (changedButtons & buttonFlag) {
-                    LiSendMouseButtonEvent(buttonAction, i);
+                    VLuaDebugSendMouseButtonEvent(buttonAction, i);
                 }
             }
             
@@ -2083,7 +2087,7 @@ static CGFloat previousRollAngle = 0;
         [IMEHelper didEndEditing:textField];
     }
     for (NSNumber* keyCode in keysDown) {
-        LiSendKeyboardEvent([keyCode shortValue], KEY_ACTION_UP, 0);
+        VLuaDebugSendKeyboardEvent([keyCode shortValue], KEY_ACTION_UP, 0);
     }
     [keysDown removeAllObjects];
 }
@@ -2177,7 +2181,7 @@ static CGFloat previousRollAngle = 0;
         return;
     }
     
-    LiSendMouseMoveEvent(shortX, shortY);
+    VLuaDebugSendMouseMoveEvent(shortX, shortY);
     
     accumulatedMouseDeltaX -= shortX;
     accumulatedMouseDeltaY -= shortY;
@@ -2197,11 +2201,11 @@ static CGFloat previousRollAngle = 0;
 }
 
 - (void)mouseDownWithIdentifier:(NSUUID * _Nonnull)identifier button:(enum X1MouseButton)button {
-    LiSendMouseButtonEvent(BUTTON_ACTION_PRESS, [self buttonFromX1ButtonCode:button]);
+    VLuaDebugSendMouseButtonEvent(BUTTON_ACTION_PRESS, [self buttonFromX1ButtonCode:button]);
 }
 
 - (void)mouseUpWithIdentifier:(NSUUID * _Nonnull)identifier button:(enum X1MouseButton)button {
-    LiSendMouseButtonEvent(BUTTON_ACTION_RELEASE, [self buttonFromX1ButtonCode:button]);
+    VLuaDebugSendMouseButtonEvent(BUTTON_ACTION_RELEASE, [self buttonFromX1ButtonCode:button]);
 }
 
 - (void)wheelDidScrollWithIdentifier:(NSUUID * _Nonnull)identifier deltaZ:(int8_t)deltaZ {

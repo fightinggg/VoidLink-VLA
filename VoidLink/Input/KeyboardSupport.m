@@ -39,7 +39,7 @@
         bool physicalGamepadConnected = ControllerUtil.activeStreamingGCControllers.count>0;
         // dispatch_after(dispatch_time(DISPATCH_TIME_NOW, physicalGamepadConnected ? 0.005*NSEC_PER_SEC : 0), dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
             if(!physicalGamepadConnected)
-                LiSendKeyboardEvent(0x8000 | keyCode,
+                VLuaDebugSendKeyboardEvent(0x8000 | keyCode,
                                     down ? KEY_ACTION_DOWN : KEY_ACTION_UP,
                                     0);
         // });
@@ -265,7 +265,7 @@
         }
     }
     
-    LiSendKeyboardEvent(0x8000 | keyCode,
+    VLuaDebugSendKeyboardEvent(0x8000 | keyCode,
                         down ? KEY_ACTION_DOWN : KEY_ACTION_UP,
                         modifierFlags);
     return true;
