@@ -97,14 +97,15 @@ check-xcode:
 	MAJOR=$${SDK_VER%%.*}; \
 	echo "iOS SDK 版本: $$SDK_VER"; \
 	if [ "$$MAJOR" -lt 26 ] 2>/dev/null; then \
-		echo "警告：当前 iOS SDK 版本为 $$SDK_VER，本工程上游需要 iOS 26 SDK（Xcode 26）。"; \
-		echo "      如果编译报 sharesBackground / VTLowLatencyFrameInterpolationConfiguration 找不到，请升级到 Xcode 26。"; \
-	else \
-		echo "OK：iOS SDK 满足 Xcode 26 要求。"; \
-	fi
-	@FREE_GB=$$(df -k / | awk 'NR==2 {printf "%d", $$4/1024/1024}'); \
-	if [ "$$FREE_GB" -lt 40 ] 2>/dev/null; then \
-		echo "警告：磁盘剩余约 $${FREE_GB}GB，建议至少预留 40~50GB 给 Xcode 和编译缓存。"; \
+		echo ""; \
+		echo "错误：当前 iOS SDK 版本是 $$SDK_VER（对应 Xcode 16.x），本工程必须使用 Xcode 26 / iOS 26 SDK。"; \
+		echo "      下载 iOS 18.x Simulator 没有用，它不会提供 iOS 26 SDK。"; \
+		echo "解决步骤："; \
+		echo "  1. 系统设置 -> 通用 -> 软件更新，把 macOS 升级到 15.6 或更新（推荐 macOS 26 Tahoe）"; \
+		echo "  2. 升级后从 App Store 安装 Xcode 26（若停在 15.6~26.1 可到 developer.apple.com 下载 Xcode 26.2）"; \
+		echo "  3. 执行 sudo xcode-select -s /Applications/Xcode.app && sudo xcodebuild -license accept"; \
+		echo "  4. 重新运行 make doctor && make"; \
+		exit 1; \
 	fi
 	@xcodebuild -runFirstLaunch >/dev/null 2>&1 || true
 	@echo ""
