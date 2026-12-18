@@ -22,7 +22,7 @@ IPA_PATH     := $(DIST_DIR)/$(IPA_NAME)
 PROFILE_SRC  := VoidLink/VLA-Profiles/Yasuo-VLA-iphone.bin
 
 # 自动优先使用 /Applications/Xcode.app，即使系统 xcode-select 指向 CommandLineTools 也能编译
-XCODE_APP := $(if $(wildcard /Applications/Xcode.app),/Applications/Xcode.app,$(firstword $(wildcard /Applications/Xcode*.app)))
+XCODE_APP := $(firstword $(wildcard /Applications/Xcode_26*.app) $(wildcard /Applications/Xcode.app) $(wildcard /Applications/Xcode*.app))
 ifneq ($(XCODE_APP),)
 export DEVELOPER_DIR := $(XCODE_APP)/Contents/Developer
 endif
@@ -85,6 +85,7 @@ check-xcode:
 		echo "  1. 已安装 Xcode：运行 sudo xcode-select -s /Applications/Xcode.app"; \
 		echo "  2. 未安装 Xcode：从 App Store 安装 Xcode 26（若系统为 15.6~26.1，可从 developer.apple.com 下载 Xcode 26.2）"; \
 		echo "     安装后执行：sudo xcodebuild -license accept && xcodebuild -runFirstLaunch"; \
+		echo "  3. 若 Xcode 提示 iOS 平台未安装：执行 sudo xcodebuild -downloadPlatform iOS"; \
 		echo "然后重新运行 make。"; \
 		echo ""; \
 		exit 1; \
@@ -121,7 +122,6 @@ archive: deps
 		-project $(PROJECT) \
 		-scheme $(SCHEME) \
 		-sdk iphoneos \
-		-destination "generic/platform=iOS" \
 		-configuration $(CONFIGURATION) \
 		archive -archivePath "$$PWD/$(ARCHIVE_PATH)" \
 		CODE_SIGN_IDENTITY="" \
