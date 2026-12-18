@@ -95,8 +95,16 @@ class ProfileArch:
 
     def set_button_states(self, encoded_states):
         arr = self.po[self.pr["buttonStates"].data]
+        existing = arr.get("NS.objects") or []
+        # Some templates store each state as a plain NSData blob, others wrap it
+        # in an archived NSMutableData object with a $class reference.
+        first_obj = (self.po[existing[0].data] if isinstance(existing[0], UID) else existing[0]) if existing else None
+        plain = isinstance(first_obj, (bytes, bytearray))
+        if plain:
+            arr["NS.objects"] = [bytes(b) for b in encoded_states]
+            return
         cls = None
-        for ref in arr["NS.objects"]:
+        for ref in existing:
             o = self.po[ref.data]
             if isinstance(o, dict) and "$class" in o:
                 cls = o["$class"]

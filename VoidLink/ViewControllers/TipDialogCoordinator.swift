@@ -83,12 +83,14 @@ final class TipDialogCoordinator {
     private var deferredCapsuleKeys: Set<String> = []
 
     static func probeStream(_ tip: Tip, in presenter: UIViewController?) {
+        return
         guard let stream = presenter as? StreamFrameViewController,
               let coordinator = stream.mainFrameViewcontroller?.settingsViewController?.tipDialog else { return }
         coordinator.probeCapsule(tip, in: stream)
     }
 
     func probeCapsule(_ tip: Tip, in presenter: UIViewController) {
+        return
         guard presenter.viewIfLoaded?.window != nil,
               !defaults.bool(forKey: tip.dismissalKey) else { return }
         if capsulePresenter !== presenter {
@@ -138,6 +140,7 @@ final class TipDialogCoordinator {
     }
 
     nonisolated static var needsUSBTip: Bool {
+        return false
         !UserDefaults.standard.bool(forKey: Tip.wiredStreaming.dismissalKey)
     }
 
@@ -146,6 +149,7 @@ final class TipDialogCoordinator {
     }
 
     func showUSBTip(in host: MainFrameViewController, onNever: @escaping () -> Void) {
+        return
         guard activeUSBTip == nil else { return }
         probe(.wiredStreaming, in: host, showsOpenURL: true,
               url: "wiredStreamingSunshineLink".localized,
@@ -192,6 +196,7 @@ final class TipDialogCoordinator {
         showsOpenURL: Bool = false, url: String = "", urlButtonTitle: String = "",
         afterClose: Bool = false, onNever: (() -> Void)? = nil
     ) {
+        return
         dismiss()
         present(tip, in: presenter, showsOpenURL: showsOpenURL, url: url,
                 urlButtonTitle: urlButtonTitle, afterClose: afterClose, onNever: onNever)
@@ -201,6 +206,7 @@ final class TipDialogCoordinator {
         _ tip: Tip, in presenter: UIViewController?, showsOpenURL: Bool,
         url: String, urlButtonTitle: String, afterClose: Bool = false, onNever: (() -> Void)? = nil
     ) {
+        return
         let host = (presenter as? MainFrameViewController) ?? (presenter as? SettingsViewController)?.mainFrameViewController
         // The rear settings view is detached by the time the close animation finishes.
         let anchor = afterClose ? (presenter?.revealViewController()?.viewIfLoaded ?? host?.viewIfLoaded) : presenter?.viewIfLoaded

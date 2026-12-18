@@ -335,6 +335,7 @@
 		FBD3495319FF36FB002D2A60 /* SWRevealViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = FBD3495219FF36FB002D2A60 /* SWRevealViewController.m */; };
 		FBD349621A0089F6002D2A60 /* DataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBD349611A0089F6002D2A60 /* DataManager.swift */; };
 		AA0000000000000000001002 /* VLuaVM.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001001 /* VLuaVM.swift */; };
+		AA0000000000000000001102 /* VLuaGestureTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001101 /* VLuaGestureTracker.swift */; };
 		AA0000000000000000001004 /* VLuaWidgetHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001003 /* VLuaWidgetHost.swift */; };
 		AA0000000000000000001007 /* VLuaDebug.m in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001006 /* VLuaDebug.m */; };
 		AA000000000000000000100A /* VLuaDebugHUD.m in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001009 /* VLuaDebugHUD.m */; };
@@ -708,6 +709,7 @@
 		FBD3495219FF36FB002D2A60 /* SWRevealViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SWRevealViewController.m; sourceTree = "<group>"; };
 		FBD349611A0089F6002D2A60 /* DataManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = DataManager.swift; path = Database/DataManager.swift; sourceTree = "<group>"; };
 		AA0000000000000000001001 /* VLuaVM.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VLuaVM.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001101 /* VLuaGestureTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VLuaGestureTracker.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001003 /* VLuaWidgetHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VLuaWidgetHost.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001005 /* VLuaDebug.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "VLuaDebug.h"; sourceTree = "<group>"; };
 		AA0000000000000000001006 /* VLuaDebug.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "VLuaDebug.m"; sourceTree = "<group>"; };
@@ -1389,6 +1391,7 @@
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000001001 /* VLuaVM.swift */,
+				AA0000000000000000001101 /* VLuaGestureTracker.swift */,
 				AA0000000000000000001003 /* VLuaWidgetHost.swift */,
 				AA0000000000000000001005 /* VLuaDebug.h */,
 				AA0000000000000000001006 /* VLuaDebug.m */,
@@ -1964,6 +1967,7 @@
 				18E4BCEA2E891895000A8657 /* MotionHandler.swift in Sources */,
 				988FCD41293B091B003050E2 /* KeyboardInputField.m in Sources */,
 				AA0000000000000000001002 /* VLuaVM.swift in Sources */,
+				AA0000000000000000001102 /* VLuaGestureTracker.swift in Sources */,
 				AA0000000000000000001004 /* VLuaWidgetHost.swift in Sources */,
 				AA0000000000000000001007 /* VLuaDebug.m in Sources */,
 				AA000000000000000000100A /* VLuaDebugHUD.m in Sources */,

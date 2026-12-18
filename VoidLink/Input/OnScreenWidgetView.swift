@@ -599,7 +599,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
     private var vluaVM: VLuaVM?
     private var vluaHost: VLuaWidgetHost?
     private var vluaTimer: Timer?
-    private var vluaTouchLocations: [UITouch: CGPoint] = [:]
+    private let vluaGestureTracker = VLuaGestureTracker()
     
     private let appWindow: UIView
     
@@ -3385,7 +3385,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
     public func setupVLua(withScript script: String) {
         vluaTimer?.invalidate()
         vluaTimer = nil
-        vluaTouchLocations.removeAll()
+        vluaGestureTracker.reset()
         self.isMultipleTouchEnabled = true
         let host = VLuaWidgetHost(widget: self)
         let vm = VLuaVM(id: self.cmdString.isEmpty ? "widget_\(self.sequence)" : self.cmdString,
@@ -3413,9 +3413,14 @@ protocol MagnifierOnboardingProbe: AnyObject {
 
     private func vluaTouchesBegan(_ touches: Set<UITouch>) {
         guard let vm = vluaVM else { return }
-        let wasEmpty = vluaTouchLocations.isEmpty
-        for t in touches { vluaTouchLocations[t] = t.location(in: self) }
-        if wasEmpty, !vluaTouchLocations.isEmpty {
+        var shouldCallDown = false
+        for t in touches {
+            let p = t.location(in: self)
+            if vluaGestureTracker.began(ObjectIdentifier(t), x: Double(p.x), y: Double(p.y)) {
+                shouldCallDown = true
+            }
+        }
+        if shouldCallDown {
             _ = vm.callDown()
         }
         vluaEnsureTimer()
@@ -3423,26 +3428,28 @@ protocol MagnifierOnboardingProbe: AnyObject {
 
     private func vluaTouchesMoved(_ touches: Set<UITouch>) {
         guard let vm = vluaVM else { return }
-        var dx: CGFloat = 0
-        var dy: CGFloat = 0
+        var dx: Double = 0
+        var dy: Double = 0
         for t in touches {
-            guard let last = vluaTouchLocations[t] else { continue }
             let p = t.location(in: self)
-            dx += p.x - last.x
-            dy += p.y - last.y
-            vluaTouchLocations[t] = p
+            if let delta = vluaGestureTracker.moved(ObjectIdentifier(t), x: Double(p.x), y: Double(p.y)) {
+                dx += delta.dx
+                dy += delta.dy
+            }
         }
         if dx != 0 || dy != 0 {
-            _ = vm.callMove(dx: Double(dx), dy: Double(dy))
+            _ = vm.callMove(dx: dx, dy: dy)
         }
         vluaEnsureTimer()
     }
 
     private func vluaTouchesEnded(_ touches: Set<UITouch>) {
         guard let vm = vluaVM else { return }
-        let wasActive = !vluaTouchLocations.isEmpty
-        for t in touches { vluaTouchLocations.removeValue(forKey: t) }
-        if wasActive && vluaTouchLocations.isEmpty {
+        var shouldCallUp = false
+        for t in touches {
+            if vluaGestureTracker.ended(ObjectIdentifier(t)) { shouldCallUp = true }
+        }
+        if shouldCallUp {
             _ = vm.callUp()
         }
         vluaEnsureTimer()
@@ -3450,9 +3457,11 @@ protocol MagnifierOnboardingProbe: AnyObject {
 
     private func vluaTouchesCancelled(_ touches: Set<UITouch>) {
         guard let vm = vluaVM else { return }
-        let wasActive = !vluaTouchLocations.isEmpty
-        for t in touches { vluaTouchLocations.removeValue(forKey: t) }
-        if wasActive && vluaTouchLocations.isEmpty {
+        var shouldCallCancel = false
+        for t in touches {
+            if vluaGestureTracker.cancelled(ObjectIdentifier(t)) { shouldCallCancel = true }
+        }
+        if shouldCallCancel {
             _ = vm.callCancel()
         }
         vluaEnsureTimer()
@@ -3460,7 +3469,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
 
     private func vluaEnsureTimer() {
         guard let vm = vluaVM else { return }
-        if !vm.hasPendingTimers && vluaTouchLocations.isEmpty {
+        if !vm.hasPendingTimers && vluaGestureTracker.isEmpty {
             vluaTimer?.invalidate()
             vluaTimer = nil
             return
@@ -3469,7 +3478,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
             let timer = Timer(timeInterval: 0.016, repeats: true) { [weak self] _ in
                 guard let self = self, let vm = self.vluaVM else { return }
                 _ = vm.tick()
-                if !vm.hasPendingTimers && self.vluaTouchLocations.isEmpty {
+                if !vm.hasPendingTimers && self.vluaGestureTracker.isEmpty {
                     self.vluaTimer?.invalidate()
                     self.vluaTimer = nil
                 }

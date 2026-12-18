@@ -20,6 +20,7 @@ final class HostCardOnboarding: UIView, UIGestureRecognizerDelegate {
     private static let shared = HostCardOnboarding()
 
     static func install(on card: HostCardView) {
+        return // VLA 定制版：关闭全部新手指引
 #if !os(tvOS)
         let gesture = UILongPressGestureRecognizer(target: shared, action: #selector(firstTouch(_:)))
         gesture.minimumPressDuration = 0
@@ -361,10 +362,12 @@ enum OnboardingTerminationUI {
     // Both automatic lessons share this legacy admission gate, while retaining
     // independent completion tokens. Explicit widget restarts bypass the gate.
     private static func allowsAutomaticLessons(defaults: UserDefaults = .standard) -> Bool {
+        return false
         !defaults.bool(forKey: "hasStreamedBefore")
     }
 
     static func needsEdgeLesson(defaults: UserDefaults = .standard) -> Bool {
+        return false
         allowsAutomaticLessons(defaults: defaults) && !defaults.bool(forKey: edgeCompletionKey)
     }
 
@@ -487,6 +490,7 @@ enum OnboardingTerminationUI {
 
     private static func needsWidgetLesson(profileName: String?, embedWithDefaultLayout: Bool, in view: UIView?,
                                           restarting: Bool = false) -> Bool {
+        return false
         guard restarting || allowsAutomaticLessons(), widgetLessonAvailable(in: view),
               supportsWidgetLesson(profileName: profileName, embedWithDefaultLayout: embedWithDefaultLayout) else { return false }
         return !UserDefaults.standard.bool(forKey: widgetCompletionKey)
@@ -495,12 +499,14 @@ enum OnboardingTerminationUI {
     // Also covers the interval before installation while profile/settings UI closes.
     @objc(shouldSuppressGamepadOverlayForWidgetProfileName:embedWithDefaultLayout:inView:)
     static func shouldSuppressGamepadOverlay(widgetProfileName: String?, embedWithDefaultLayout: Bool, in view: UIView?) -> Bool {
+        return false
         !PublicUtils.isRunningOnMacAsiPadApp &&
             (needsEdgeLesson() || needsWidgetLesson(profileName: widgetProfileName, embedWithDefaultLayout: embedWithDefaultLayout, in: view))
     }
 
     @objc(prepareWidgetRestartForProfileName:embedWithDefaultLayout:inView:)
     static func prepareWidgetRestart(profileName: String?, embedWithDefaultLayout: Bool, in view: UIView?) -> Bool {
+        return false
         guard !PublicUtils.isRunningOnMacAsiPadApp, !OnScreenWidgetView.editMode,
               view?.window != nil, widgetLessonAvailable(in: view),
               supportsWidgetLesson(profileName: profileName, embedWithDefaultLayout: embedWithDefaultLayout) else { return false }
@@ -510,6 +516,7 @@ enum OnboardingTerminationUI {
 
     @objc(prepareWidgetRestartLayoutInView:)
     static func prepareWidgetRestartLayout(in view: UIView) -> Bool {
+        return false
         guard !OnScreenWidgetView.editMode, let root = OnScreenWidgetView.mapping.values.first(where: {
             $0.isFolder && $0.widgetLabel == "=widgets" && $0.isDescendant(of: view)
         }) else { return false }
@@ -533,6 +540,7 @@ enum OnboardingTerminationUI {
                              distance: CGFloat, tolerance: CGFloat,
                              widgetProfileName: String?, widgetProfileEmbedsDefaultLayout: Bool, restartingWidgets: Bool,
                              closeSettings: @escaping () -> Void) -> StreamViewOnboarding? {
+        return nil
         guard !PublicUtils.isRunningOnMacAsiPadApp,
               let window = streamView.window else { return nil }
         let edgesCompleted = restartingWidgets || !needsEdgeLesson()
@@ -2362,6 +2370,7 @@ final class MagnifierOnboarding: UIView, MagnifierOnboardingProbe {
 
     @discardableResult
     static func beginIfNeeded(on widget: OnScreenWidgetView) -> Bool {
+        return false
 #if !os(tvOS)
         guard !OnScreenWidgetView.editMode, !PublicUtils.isRunningOnMacAsiPadApp,
               !UserDefaults.standard.bool(forKey: completionKey), active == nil,
@@ -2792,6 +2801,7 @@ final class LayoutEditorOnboarding: UIView, LayoutEditorOnboardingProbe {
     }
 
     static func install(using provider: LayoutEditorOnboardingGeometryProvider, restarting: Bool = false) -> LayoutEditorOnboarding? {
+        return nil
 #if os(tvOS)
         return nil
 #else

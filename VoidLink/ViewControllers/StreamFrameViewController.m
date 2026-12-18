@@ -247,6 +247,7 @@ static __weak StreamFrameViewController *VLSharedStreamFrameViewController = nil
 }
 
 - (BOOL)needsFirstStreamingTip {
+    return NO;
     if(!PublicUtils.isRunningOnMacAsiPadApp) return false;
     NSString *key = @"hasStreamedBefore";
     BOOL streamedBefore = [[NSUserDefaults standardUserDefaults] boolForKey:key];
@@ -386,6 +387,7 @@ static __weak StreamFrameViewController *VLSharedStreamFrameViewController = nil
 
 #if !TARGET_OS_TV
 - (void)restartStreamWidgetOnboarding {
+    return;
     if (![NSThread isMainThread]) {
         dispatch_async(dispatch_get_main_queue(), ^{ [self restartStreamWidgetOnboarding]; });
         return;
@@ -424,6 +426,7 @@ static __weak StreamFrameViewController *VLSharedStreamFrameViewController = nil
 }
 
 - (void)startStreamOnboardingIfNeeded {
+    return;
     [self updateGamepadOverlayVisibilityForOnboarding];
     if (PublicUtils.isRunningOnMacAsiPadApp || !_streamConnected ||
         UIApplication.sharedApplication.applicationState != UIApplicationStateActive ||
@@ -488,6 +491,7 @@ static __weak StreamFrameViewController *VLSharedStreamFrameViewController = nil
 }
 
 - (void)presentPendingKeyboardMouseTipIfReady {
+    return;
     if (!_streamConnected || _streamOnboarding.superview ||
         _onboardingWidgetProfileReloadPending || self.presentedViewController ||
         self.mainFrameViewcontroller.settingsViewExpanded || !self.view.window ||
@@ -1124,6 +1128,7 @@ static __weak StreamFrameViewController *VLSharedStreamFrameViewController = nil
 #endif
 
 - (void)popKeyboardAndMouseStreamingTip {
+    return;
 #if !TARGET_OS_TV
     if (!PublicUtils.isRunningOnMacAsiPadApp) {
         _pendingKeyboardMouseStreamingTip = YES;
@@ -1135,6 +1140,7 @@ static __weak StreamFrameViewController *VLSharedStreamFrameViewController = nil
 }
 
 - (void)showKeyboardAndMouseStreamingTip {
+    return;
     [AlertControllerUtil showAlertIn:self
                                     title:[LocalizationHelper localizedStringForKey:@"Keyboard/Mouse Connected"]
                                   message:[LocalizationHelper localizedStringForKey:@"keyboard&MouseStreamingTip"]
@@ -1150,6 +1156,7 @@ static __weak StreamFrameViewController *VLSharedStreamFrameViewController = nil
 }
 
 - (void)popFirstStreamingTip {
+    return;
     // 初始化倒计时秒数
     
     NSString* settingsEdgeSide = _settings.slideToSettingsScreenEdge.intValue == UIRectEdgeLeft ? [LocalizationHelper localizedStringForKey:@"left"] : [LocalizationHelper localizedStringForKey:@"right"];
@@ -2644,6 +2651,7 @@ static __weak StreamFrameViewController *VLSharedStreamFrameViewController = nil
 }
 
 - (void)enqueueKeyboardMouseConnectionTip {
+    return;
 #if !TARGET_OS_TV
     if (!PublicUtils.isRunningOnMacAsiPadApp) {
         dispatch_async(dispatch_get_main_queue(), ^{

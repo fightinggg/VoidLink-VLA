@@ -37,6 +37,7 @@ import UIKit
     }
     
     @objc public static func handleKeyboardOrMouseConnectionTip(in vc: UIViewController?) {
+        return
         if PublicUtils.isRunningOnMacAsiPadApp {
             return
         }
@@ -147,6 +148,7 @@ import UIKit
     }
     
     @objc public static func isFirstTappingGameProfileSelectorFromMainFrame() -> Bool {
+        return false
         let key = "hasTappedGameProfileSelectorFromMainFrame-202600801-2"
         let defaults = UserDefaults.standard
         let launchedBefore = defaults.bool(forKey: key)
@@ -159,6 +161,7 @@ import UIKit
     
     @objc public static var hasTappedSlideAndHoldFolderButton = false
     @objc public static func isFirstTappingSlideAndHoldFolderButton() -> Bool {
+        return false
         guard !hasTappedSlideAndHoldFolderButton else { return false }
         hasTappedSlideAndHoldFolderButton = true
         let key = "hasTappedSlideAndHoldFolderButton2"
@@ -171,6 +174,7 @@ import UIKit
         return false
     }
     @objc public static func handleSlideAndHoldFolderButtonTip(in vc: UIViewController?) {
+        return
         if isFirstTappingSlideAndHoldFolderButton() {
             AlertControllerUtil.showAlert(
                 in: vc,
@@ -200,6 +204,7 @@ import UIKit
     
     @objc public static var hasTappedWidgetPanel = false
     @objc public static func isFirstTappingWidgetPanel() -> Bool {
+        return false
         guard !hasTappedWidgetPanel else { return false }
         hasTappedWidgetPanel = true
         let key = "hasTappedWidgetPanel7"
@@ -212,6 +217,7 @@ import UIKit
         return false
     }
     @objc public static func handleWidgetPanelTip(in vc: UIViewController?) {
+        return
         if isFirstTappingWidgetPanel() {
             // AlertControllerUtil.cancelButtonString = LocalizationHelper.localizedString(forKey: "Detailed Tutorial")
             AlertControllerUtil.showAlert(
@@ -422,6 +428,7 @@ import UIKit
     }
 
     @objc public static func handleRedirectMicEnabledTip(in vc: UIViewController?) {
+        return
 #if !os(tvOS)
         MicHandler.requestPermission { [weak vc] granted in
             guard granted else {
