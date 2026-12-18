@@ -1,6 +1,6 @@
 # VoidLink-VLA V2 本地 macOS 编译脚本
 # 用法：
-#   git clone -b vla https://github.com/fightinggg/VoidLink-VLA.git
+#   git clone --depth 1 --single-branch -b vla https://github.com/fightinggg/VoidLink-VLA.git
 #   cd VoidLink-VLA
 #   make
 #
@@ -41,8 +41,8 @@ check-xcode:
 	fi
 
 deps:
-	@echo "==> 拉取 git 子模块"
-	git submodule update --init --recursive
+	@echo "==> 拉取 git 子模块（浅克隆加速）"
+	git submodule update --init --recursive --depth 1 || git submodule update --init --recursive
 
 archive: deps
 	@echo "==> xcodebuild archive（不签名 Debug 包）"
