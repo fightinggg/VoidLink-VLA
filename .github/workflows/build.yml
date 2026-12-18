@@ -21,11 +21,20 @@ jobs:
         run: |
           echo "Installed Xcode:"
           ls -d /Applications/Xcode*.app || true
-          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
-          if [ -z "$XCODE_APP" ]; then XCODE_APP=/Applications/Xcode_26.3.app; fi
+          XCODE_APP=""
+          for cand in /Applications/Xcode_26.3.app /Applications/Xcode_26.2.app /Applications/Xcode_26.1.app /Applications/Xcode_26.0.app; do
+            if [ -d "$cand" ]; then XCODE_APP="$cand"; break; fi
+          done
+          if [ -z "$XCODE_APP" ]; then XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | head -1); fi
           echo "Using: $XCODE_APP"
           echo "DEVELOPER_DIR=$XCODE_APP/Contents/Developer" >> $GITHUB_ENV
           "$XCODE_APP/Contents/Developer/usr/bin/xcodebuild" -version
+
+      - name: Ensure Metal Toolchain
+        run: |
+          if ! xcrun -f metal >/dev/null 2>&1 || ! xcrun --sdk iphoneos metal --version >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain || true
+          fi
 
       - name: Build VoidLink
         run: |
