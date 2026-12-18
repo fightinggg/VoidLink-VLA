@@ -1436,7 +1436,6 @@
 				AA000000000000000000104B /* VLAPreviewViewController.h */,
 				AA000000000000000000104C /* VLAPreviewViewController.m */,
 			);
-			path = VLA;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
