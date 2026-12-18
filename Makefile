@@ -4,16 +4,11 @@
 #   cd VoidLink-VLA
 #   make
 #
-# 需要：macOS + Xcode 26（含 iOS 26 SDK），首次运行会拉取 git submodules。
+# 需要：macOS 15.6+（推荐 26.x）+ Xcode 26（含 iOS 26 SDK），首次运行会拉取 git submodules。
+# 只想查看环境自检：make doctor
 
 SHELL := /bin/bash
-
-# 自动优先使用 /Applications/Xcode.app，即使系统 xcode-select 指向 CommandLineTools 也能编译
-XCODE_APP := $(if $(wildcard /Applications/Xcode.app),/Applications/Xcode.app,$(firstword $(wildcard /Applications/Xcode*.app)))
-ifneq ($(XCODE_APP),)
-export DEVELOPER_DIR := $(XCODE_APP)/Contents/Developer
-endif
-.PHONY: all check-xcode deps archive package clean profile test
+.PHONY: all doctor check-xcode deps archive package clean profile test
 
 SCHEME       := VoidLink
 PROJECT      := VoidLink.xcodeproj
@@ -26,6 +21,12 @@ IPA_NAME     := VoidLink-VLA-V2.ipa
 IPA_PATH     := $(DIST_DIR)/$(IPA_NAME)
 PROFILE_SRC  := VoidLink/VLA-Profiles/Yasuo-VLA-iphone.bin
 
+# 自动优先使用 /Applications/Xcode.app，即使系统 xcode-select 指向 CommandLineTools 也能编译
+XCODE_APP := $(if $(wildcard /Applications/Xcode.app),/Applications/Xcode.app,$(firstword $(wildcard /Applications/Xcode*.app)))
+ifneq ($(XCODE_APP),)
+export DEVELOPER_DIR := $(XCODE_APP)/Contents/Developer
+endif
+
 all: check-xcode deps archive package profile
 	@echo ""
 	@echo "=============================================="
@@ -34,14 +35,55 @@ all: check-xcode deps archive package profile
 	@echo "  键位档案: $(DIST_DIR)/Yasuo-VLA-iphone.bin"
 	@echo "=============================================="
 
+doctor: check-xcode
+
 check-xcode:
-	@echo "==> 检查 Xcode 环境"
+	@echo "==> [自检 1/6] macOS 系统版本"
+	@sw_vers
+	@echo ""
+	@echo "==> [自检 2/6] 芯片与机型"
+	@echo "架构: $$(uname -m)   机型: $$(sysctl -n hw.model 2>/dev/null || echo 未知)"
+	@if command -v sysctl >/dev/null 2>&1 && sysctl -n machdep.cpu.brand_string >/dev/null 2>&1; then \
+		echo "CPU:  $$(sysctl -n machdep.cpu.brand_string)"; \
+	fi
+	@echo ""
+	@echo "==> [自检 3/6] 磁盘剩余空间"
+	@df -h / | awk 'NR==1 || NR==2'
+	@echo ""
+	@echo "==> [自检 4/6] 已安装的 Xcode / 当前 xcode-select"
+	@ACTIVE=$$(xcode-select -p 2>/dev/null || true); \
+	echo "xcode-select -p : $$ACTIVE"; \
+	FOUND=0; \
+	for app in /Applications/Xcode*.app; do \
+		if [ -d "$$app" ]; then echo "发现 Xcode      : $$app"; FOUND=1; fi; \
+	done; \
+	if [ "$$FOUND" = "0" ]; then echo "发现 Xcode      : 无（/Applications 下没有 Xcode*.app）"; fi
+	@echo ""
+	@echo "==> [自检 5/6] 系统版本建议"
+	@VER=$$(sw_vers -productVersion); \
+	MAJ=$${VER%%.*}; MIN=$$(echo "$$VER" | cut -d. -f2); MIN=$${MIN:-0}; \
+	OK_156=0; \
+	if [ "$$MAJ" -gt 15 ] 2>/dev/null; then OK_156=1; \
+	elif [ "$$MAJ" = "15" ] && [ "$$MIN" -ge 6 ] 2>/dev/null; then OK_156=1; fi; \
+	if [ "$$MAJ" -ge 26 ] 2>/dev/null; then \
+		if [ "$$MAJ" -gt 26 ] || [ "$$MIN" -ge 2 ]; then \
+			echo "结论：macOS $$VER 可直接安装最新 Xcode 26.6，无需升级系统。"; \
+		else \
+			echo "结论：macOS $$VER 满足 Xcode 26 要求（15.6+），可安装 Xcode 26.2+；最新 26.6 需要 macOS 26.2+，可选升级。"; \
+		fi; \
+	elif [ "$$OK_156" = "1" ]; then \
+		echo "结论：macOS $$VER 满足 Xcode 26 最低要求（15.6+），可安装 Xcode 26.2，不必升级系统。"; \
+	else \
+		echo "结论：macOS $$VER 低于 15.6，必须升级 macOS 后才能安装 Xcode 26。"; \
+	fi
+	@echo ""
+	@echo "==> [自检 6/6] Xcode 与 iOS SDK"
 	@if ! xcodebuild -version >/dev/null 2>&1; then \
 		echo ""; \
 		echo "错误：当前没有可用的完整 Xcode（只有 Command Line Tools 不能编译 iOS App）。"; \
 		echo "解决办法（二选一）："; \
 		echo "  1. 已安装 Xcode：运行 sudo xcode-select -s /Applications/Xcode.app"; \
-		echo "  2. 未安装 Xcode：从 App Store 安装 Xcode 26，首次打开同意协议并等待组件安装完成"; \
+		echo "  2. 未安装 Xcode：从 App Store 安装 Xcode 26（若系统为 15.6~26.1，可从 developer.apple.com 下载 Xcode 26.2）"; \
 		echo "     安装后执行：sudo xcodebuild -license accept && xcodebuild -runFirstLaunch"; \
 		echo "然后重新运行 make。"; \
 		echo ""; \
@@ -49,14 +91,23 @@ check-xcode:
 	fi
 	@echo "DEVELOPER_DIR=$${DEVELOPER_DIR:-$$(xcode-select -p)}"
 	@xcodebuild -version
-	@echo "==> 可用 SDK:"; xcodebuild -showsdks | grep iphoneos || true
+	@echo "可用 iOS SDK:"; xcodebuild -showsdks 2>/dev/null | grep -E "iphoneos" || echo "  （未发现 iphoneos SDK）"
 	@SDK_VER=$$(xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || echo 0); \
 	MAJOR=$${SDK_VER%%.*}; \
+	echo "iOS SDK 版本: $$SDK_VER"; \
 	if [ "$$MAJOR" -lt 26 ] 2>/dev/null; then \
 		echo "警告：当前 iOS SDK 版本为 $$SDK_VER，本工程上游需要 iOS 26 SDK（Xcode 26）。"; \
 		echo "      如果编译报 sharesBackground / VTLowLatencyFrameInterpolationConfiguration 找不到，请升级到 Xcode 26。"; \
+	else \
+		echo "OK：iOS SDK 满足 Xcode 26 要求。"; \
+	fi
+	@FREE_GB=$$(df -k / | awk 'NR==2 {printf "%d", $$4/1024/1024}'); \
+	if [ "$$FREE_GB" -lt 40 ] 2>/dev/null; then \
+		echo "警告：磁盘剩余约 $${FREE_GB}GB，建议至少预留 40~50GB 给 Xcode 和编译缓存。"; \
 	fi
 	@xcodebuild -runFirstLaunch >/dev/null 2>&1 || true
+	@echo ""
+	@echo "==> 环境自检通过"
 
 deps:
 	@echo "==> 拉取 git 子模块（浅克隆加速）"
