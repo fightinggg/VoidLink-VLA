@@ -2,13 +2,13 @@ name: Build VoidLink IPA
 
 on:
   push:
-    branches: [ "vla" ]
+    branches: [ "vla-alt" ]
   workflow_dispatch:
 
 jobs:
   build:
     name: Build VoidLink IPA
-    runs-on: macos-latest
+    runs-on: macos-15
 
     steps:
       - name: Checkout
