@@ -172,7 +172,7 @@ def build_yasuo_states(layout, scripts_dir, base_profile_arch):
         fa.set("autoDockTimer", 0)
         fa.set("folded", False)
         fa.set("isHidden", False)
-        fa.set("slideMode", 1)
+        fa.set("slideMode", 0)
         child_seqs = [i + 1 for i, w in enumerate(widgets) if w.get("in_folder") and folder_cfg]
         fa.set_seqset(child_seqs)
         fx, fy = folder_cfg["position"]

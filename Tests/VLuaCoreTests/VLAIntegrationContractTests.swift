@@ -148,6 +148,8 @@ final class VLAIntegrationContractTests: XCTestCase {
             let folder = try XCTUnwrap(byAlias["收起"], "\(templateName) missing folder 收起")
             XCTAssertEqual(resolve(folder.root["name"], objects: folder.objects) as? String, "LABELEDFOLDER")
             XCTAssertEqual(intValue(resolve(folder.root["parentSequence"], objects: folder.objects)), -1)
+            XCTAssertEqual(intValue(resolve(folder.root["slideMode"], objects: folder.objects)), 0,
+                           "\(templateName) 收起 folder must use slideToToggle so a tap folds and another tap unfolds")
 
             // WASD legacy pad sits inside the folder
             let wasd = try XCTUnwrap(byAlias["移动"], "\(templateName) missing WASD pad")
@@ -222,6 +224,8 @@ final class VLAIntegrationContractTests: XCTestCase {
         let manager = try source("VoidLink/Input/CustomOSC/OSCProfilesManager.swift")
         XCTAssertTrue(manager.contains("buttonState.vluaScript = widgetView.vluaScript"),
                       "layout editor saves must keep the attached Lua script")
+        XCTAssertTrue(widget.contains("widgetView.buttonMode = .slideToToggle"),
+                      "old profiles must normalize the 收起 folder to tap-to-toggle at runtime")
     }
 
     func testDebugHudDoesNotSpamLegacyNullKeyEvents() throws {
@@ -233,11 +237,11 @@ final class VLAIntegrationContractTests: XCTestCase {
                        "the per-frame 0xFF key-up probe must not be sent or logged")
     }
 
-    func testVersionAndIconAreBumpedForV3() throws {
+    func testVersionAndIconAreBumpedForV4() throws {
         let project = try source("VoidLink.xcodeproj/project.pbxproj")
         XCTAssertFalse(project.contains("MARKETING_VERSION = 0.0.1;"))
-        XCTAssertTrue(project.contains("MARKETING_VERSION = 3.0.0;"))
-        XCTAssertTrue(project.contains("CURRENT_PROJECT_VERSION = 3;"))
+        XCTAssertTrue(project.contains("MARKETING_VERSION = 4.0.0;"))
+        XCTAssertTrue(project.contains("CURRENT_PROJECT_VERSION = 4;"))
         XCTAssertTrue(project.contains("VLuaScriptLibrary.swift in Sources"))
         // Verify the 1024 icon still exists and has a sane size.
         let icon = repoRoot().appendingPathComponent("VoidLink/Images.xcassets/AppIcon.appiconset/1024x icon.png")
@@ -247,7 +251,7 @@ final class VLAIntegrationContractTests: XCTestCase {
 
     func testWidgetProfileUpdateKeyBumpedSoExistingInstallsRefreshDefault() throws {
         let manager = try source("VoidLink/Input/CustomOSC/OSCProfilesManager.swift")
-        XCTAssertTrue(manager.contains("private static let widgetProfileUpdatedKey = \"widgetProfileUpdated-20261219\""),
+        XCTAssertTrue(manager.contains("private static let widgetProfileUpdatedKey = \"widgetProfileUpdated-20261219-v3b\""),
                       "existing installs only re-import Default when this key changes")
     }
 

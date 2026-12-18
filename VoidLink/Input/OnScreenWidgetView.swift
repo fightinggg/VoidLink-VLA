@@ -5761,6 +5761,8 @@ protocol MagnifierOnboardingProbe: AnyObject {
                 widgetView.dWheelWalkModeThreshold = buttonState.walkModeThreshold
                 widgetView.minStickOffset = buttonState.minStickOffset
                 widgetView.buttonMode = ButtonMode(rawValue: Int(buttonState.buttonMode)) ?? .slideToToggle
+                // VLA 收起/展开 folder must toggle on tap; old profiles may have saved slideAndHold.
+                if widgetView.isFolder && widgetView.widgetLabel == "收起" { widgetView.buttonMode = .slideToToggle }
                 widgetView.sprintKeyActionType = OnScreenWidgetView.WalkSprintKeyActionType(rawValue: buttonState.sprintKeyActionType) ?? .hold
                 widgetView.sprintKeyThreshold = buttonState.sprintKeyThreshold
                 widgetView.walkKeyActionType = OnScreenWidgetView.WalkSprintKeyActionType(rawValue: buttonState.walkKeyActionType) ?? .hold

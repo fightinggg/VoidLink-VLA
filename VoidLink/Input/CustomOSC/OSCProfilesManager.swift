@@ -30,7 +30,7 @@ class OSCProfilesManager: NSObject {
     // private static let widgetProfileUpdatedKey = "widgetProfileUpdated-20261128"
     // private static let widgetProfileUpdatedKey = "widgetProfileUpdated-20261203"
     // private static let widgetProfileUpdatedKey = "widgetProfileUpdated-20261210"
-    private static let widgetProfileUpdatedKey = "widgetProfileUpdated-20261219"
+    private static let widgetProfileUpdatedKey = "widgetProfileUpdated-20261219-v3b"
 
     private static var sharedInstance: OSCProfilesManager?
     private static var onScreenWidgetViews: NSMutableSet?
