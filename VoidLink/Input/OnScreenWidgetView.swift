@@ -3479,6 +3479,10 @@ protocol MagnifierOnboardingProbe: AnyObject {
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if vluaVM != nil && !OnScreenWidgetView.editMode {
+            vluaTouchesBegan(touches)
+            return
+        }
         self.touchBegan = true
         self.directionPadTouchBegan = true
         self.firstTouchMoved = false
